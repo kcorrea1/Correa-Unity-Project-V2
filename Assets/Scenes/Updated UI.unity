@@ -551,8 +551,12 @@ MonoBehaviour:
   front: {fileID: 323006869}
   back: {fileID: 539224074}
   frontSprite: {fileID: 817466143852388544, guid: ccb2f4b0d44674a7891f3a992f067546, type: 3}
-  backSprite: {fileID: -5674203485883621497, guid: fa71ff37fe9ad4a09ab060c850c8cf44, type: 3}
+  backSprite: {fileID: 240313267916111002, guid: ccb2f4b0d44674a7891f3a992f067546, type: 3}
   cardButton: {fileID: 0}
+  hoverTarget: {fileID: 0}
+  hoverScale: 1.06
+  hoverHeight: 12
+  hoverSpeed: 12
 --- !u!1 &300319639
 GameObject:
   m_ObjectHideFlags: 0
@@ -1975,11 +1979,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6366951561291242923, guid: 4bc13ec07fa024e5a96500b367985b85, type: 3}
       propertyPath: m_Color.b
-      value: 0.7688679
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6366951561291242923, guid: 4bc13ec07fa024e5a96500b367985b85, type: 3}
       propertyPath: m_Color.g
-      value: 0.9751314
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6366951561291242923, guid: 4bc13ec07fa024e5a96500b367985b85, type: 3}
       propertyPath: m_Color.r
@@ -2981,7 +2985,7 @@ GameObject:
   - component: {fileID: 1862637615}
   - component: {fileID: 1862637617}
   - component: {fileID: 1862637619}
-  - component: {fileID: 1862637618}
+  - component: {fileID: 1862637620}
   m_Layer: 0
   m_Name: Card 1 Hold
   m_TagString: Untagged
@@ -3017,24 +3021,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1862637614}
   m_CullTransparentMesh: 1
---- !u!114 &1862637618
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1862637614}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a135e9580f0fc436e88ac3413f9e0be1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FlipCard
-  front: {fileID: 1041374197}
-  back: {fileID: 1041374196}
-  rotatingCard: {fileID: 1041374195}
-  frontSprite: {fileID: 2722415737403890349, guid: ccb2f4b0d44674a7891f3a992f067546, type: 3}
-  backSprite: {fileID: -5674203485883621497, guid: fa71ff37fe9ad4a09ab060c850c8cf44, type: 3}
-  flipDuration: 0.5
 --- !u!114 &1862637619
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3079,6 +3065,27 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1862637620
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1862637614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d66f7f4d7f77f46c8979efd76acb63f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToggleCard
+  front: {fileID: 1041374197}
+  back: {fileID: 1041374196}
+  frontSprite: {fileID: 2722415737403890349, guid: ccb2f4b0d44674a7891f3a992f067546, type: 3}
+  backSprite: {fileID: -4727258686439540237, guid: ccb2f4b0d44674a7891f3a992f067546, type: 3}
+  cardButton: {fileID: 0}
+  hoverTarget: {fileID: 0}
+  hoverScale: 1.06
+  hoverHeight: 12
+  hoverSpeed: 12
 --- !u!1 &1862889762
 GameObject:
   m_ObjectHideFlags: 0
@@ -3116,7 +3123,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -242}
+  m_AnchoredPosition: {x: 0, y: -262.81}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1862889764

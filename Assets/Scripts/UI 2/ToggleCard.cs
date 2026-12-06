@@ -1,7 +1,8 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class ToggleCard : MonoBehaviour
+public class ToggleCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [Header("Card faces")]
     [SerializeField] private GameObject front;
@@ -14,7 +15,16 @@ public class ToggleCard : MonoBehaviour
     [Header("Click")]
     [SerializeField] private Button cardButton;
 
+    [Header("Hover effect")]
+    [SerializeField] private RectTransform hoverTarget;
+    [SerializeField] private float hoverScale = 1.06f;
+    [SerializeField] private float hoverHeight = 12f;
+    [SerializeField] private float hoverSpeed = 12f;
+
     private bool isFlipped;
+    private bool isHovered;
+    private Vector3 originalScale;
+    private Vector2 originalPosition;
 
     private void Awake()
     {
@@ -24,12 +34,54 @@ public class ToggleCard : MonoBehaviour
         if (cardButton == null)
             cardButton = GetComponent<Button>();
 
+        if (hoverTarget == null)
+            hoverTarget = transform as RectTransform;
+
+        if (hoverTarget != null)
+        {
+            originalScale = hoverTarget.localScale;
+            originalPosition = hoverTarget.anchoredPosition;
+        }
+
         ResetCard();
 
         if (cardButton != null)
             cardButton.onClick.AddListener(Flip);
         else
             Debug.LogWarning("Assign a Button component to Card Button.", this);
+    }
+
+    private void Update()
+    {
+        if (hoverTarget == null)
+            return;
+
+        Vector3 targetScale = isHovered
+            ? originalScale * hoverScale
+            : originalScale;
+
+        Vector2 targetPosition = originalPosition +
+            (isHovered ? Vector2.up * hoverHeight : Vector2.zero);
+
+        hoverTarget.localScale = Vector3.Lerp(
+            hoverTarget.localScale,
+            targetScale,
+            Time.unscaledDeltaTime * hoverSpeed);
+
+        hoverTarget.anchoredPosition = Vector2.Lerp(
+            hoverTarget.anchoredPosition,
+            targetPosition,
+            Time.unscaledDeltaTime * hoverSpeed);
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isHovered = true;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isHovered = false;
     }
 
     private void OnDestroy()
@@ -48,7 +100,9 @@ public class ToggleCard : MonoBehaviour
         if (image != null)
         {
             image.sprite = sprite;
-            image.preserveAspect = true;
+            image.type = Image.Type.Simple;
+            image.preserveAspect = false;
+            image.rectTransform.localScale = Vector3.one;
         }
         else
         {

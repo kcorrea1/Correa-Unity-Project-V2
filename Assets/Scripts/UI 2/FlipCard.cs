@@ -57,13 +57,13 @@ public class FlipCard : MonoBehaviour
         }
 
         image.sprite = sprite;
-        image.preserveAspect = true;
+        image.type = Image.Type.Simple;
+        image.preserveAspect = false; // Fill the Image's RectTransform area.
+        image.rectTransform.localScale = Vector3.one;
     }
 
     public void Flip()
     {
-        Debug.Log("Flip clicked");
-
         if (isAnimating || front == null || back == null || rotatingCard == null)
             return;
 
@@ -84,7 +84,6 @@ public class FlipCard : MonoBehaviour
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / flipDuration);
 
-            // Start at 0 degrees; turn to 180 for the back, then return to 0.
             rotatingCard.localRotation =
                 Quaternion.Euler(0f, Mathf.Lerp(startAngle, endAngle, t), 0f);
 
