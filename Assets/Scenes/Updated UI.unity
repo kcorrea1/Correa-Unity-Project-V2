@@ -550,7 +550,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ToggleCard
   front: {fileID: 323006869}
   back: {fileID: 539224074}
-  frontSprite: {fileID: -5000184641624905050, guid: c2297279d840246fa927389eb555da9e, type: 3}
+  frontSprite: {fileID: 817466143852388544, guid: ccb2f4b0d44674a7891f3a992f067546, type: 3}
   backSprite: {fileID: -5674203485883621497, guid: fa71ff37fe9ad4a09ab060c850c8cf44, type: 3}
   cardButton: {fileID: 0}
 --- !u!1 &300319639
@@ -2420,16 +2420,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aaf07d18715244b8489d6549fd8e52a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ActivityPanelController
-  panels:
-  - {fileID: 1414934529}
-  - {fileID: 1867625148}
-  - {fileID: 788097930}
-  - {fileID: 589497332}
-  panelWithChangingText: 0
-  changingText: {fileID: 1334300689}
-  messages:
-  - Test 1
-  - test 2
+  sequence:
+  - panel: {fileID: 1414934529}
+    textToChange: {fileID: 1334300689}
+    text: 'Hey intern, let''s practice identifying a acinar cell carcinoma of the
+      pancreas. '
+  - panel: {fileID: 1867625148}
+    textToChange: {fileID: 1966788745}
+    text: Notice, Acinar Cell Carcinoma is characterized by 2  main features
+  - panel: {fileID: 1414934529}
+    textToChange: {fileID: 1334300689}
+    text: Hello
+  - panel: {fileID: 589497332}
+    textToChange: {fileID: 0}
+    text: 
+  - panel: {fileID: 1414934529}
+    textToChange: {fileID: 0}
+    text: 
 --- !u!1 &1308354827
 GameObject:
   m_ObjectHideFlags: 0
@@ -2603,7 +2610,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2669,7 +2676,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: -210.04614, y: 0, z: -287.46997, w: -229.32431}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -2699,8 +2706,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 228, y: 206}
-  m_SizeDelta: {x: 200, y: 50}
+  m_AnchoredPosition: {x: 228, y: 233.08105}
+  m_SizeDelta: {x: 200, y: 104.162}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1414934529
 GameObject:
@@ -3025,7 +3032,7 @@ MonoBehaviour:
   front: {fileID: 1041374197}
   back: {fileID: 1041374196}
   rotatingCard: {fileID: 1041374195}
-  frontSprite: {fileID: -5000184641624905050, guid: c2297279d840246fa927389eb555da9e, type: 3}
+  frontSprite: {fileID: 2722415737403890349, guid: ccb2f4b0d44674a7891f3a992f067546, type: 3}
   backSprite: {fileID: -5674203485883621497, guid: fa71ff37fe9ad4a09ab060c850c8cf44, type: 3}
   flipDuration: 0.5
 --- !u!114 &1862637619
@@ -3224,7 +3231,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1867625149
 RectTransform:
   m_ObjectHideFlags: 0

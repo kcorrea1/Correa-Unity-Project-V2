@@ -3,40 +3,59 @@ using UnityEngine;
 
 public class ActivityPanelController : MonoBehaviour
 {
-    [SerializeField] private GameObject[] panels;
+    [System.Serializable]
+    public class SequenceStep
+    {
+        public GameObject panel;
+        public TMP_Text textToChange;
+        [TextArea] public string text;
+    }
 
-    [Header("Changing panel text")]
-    [SerializeField] private int panelWithChangingText = 2;
-    [SerializeField] private TMP_Text changingText;
-    [SerializeField] private string[] messages;
+    [Header("Sequence — add one entry for each step")]
+    [SerializeField] private SequenceStep[] sequence;
 
-    private int currentPanelIndex = 0;
-    private int messageIndex = 0;
+    private int currentStep = 0;
 
     private void Start()
     {
-        ShowPanel(currentPanelIndex);
+        if (sequence == null || sequence.Length == 0)
+        {
+            Debug.LogError("Sequence is empty.", this);
+            return;
+        }
+
+        ShowStep(currentStep);
     }
 
     public void NextPanel()
     {
-        currentPanelIndex = (currentPanelIndex + 1) % panels.Length;
-        ShowPanel(currentPanelIndex);
+        if (sequence == null || sequence.Length == 0)
+            return;
+
+        currentStep = (currentStep + 1) % sequence.Length;
+        ShowStep(currentStep);
     }
 
-    private void ShowPanel(int index)
+    private void ShowStep(int stepIndex)
     {
-        for (int i = 0; i < panels.Length; i++)
+        // Hide every panel used in the sequence.
+        foreach (SequenceStep item in sequence)
         {
-            panels[i].SetActive(i == index);
+            if (item != null && item.panel != null)
+                item.panel.SetActive(false);
         }
 
-        if (index == panelWithChangingText &&
-            changingText != null &&
-            messages.Length > 0)
+        SequenceStep current = sequence[stepIndex];
+
+        if (current == null || current.panel == null)
         {
-            changingText.text = messages[messageIndex];
-            messageIndex = (messageIndex + 1) % messages.Length;
+            Debug.LogError($"Sequence step {stepIndex} has no panel assigned.", this);
+            return;
         }
+
+        if (current.textToChange != null)
+            current.textToChange.text = current.text;
+
+        current.panel.SetActive(true);
     }
 }
