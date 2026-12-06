@@ -8,12 +8,14 @@ public class GridRecapGame : MonoBehaviour
     public class Cell
     {
         public Button button;
-        public Image image;
 
         [Header("Tile artwork")]
         public Sprite tileSprite;
 
         public bool isCorrect;
+
+        // Stored at runtime; found automatically from the Button.
+        [System.NonSerialized] public Image image;
     }
 
     [Header("Grid")]
@@ -21,6 +23,7 @@ public class GridRecapGame : MonoBehaviour
 
     [Header("UI")]
     public TMP_Text promptText;
+
     [TextArea(2, 5)]
     public string question;
 
@@ -51,11 +54,30 @@ public class GridRecapGame : MonoBehaviour
             if (cells[i] == null)
                 continue;
 
-            if (cells[i].image != null && cells[i].tileSprite != null)
-                cells[i].image.sprite = cells[i].tileSprite;
-
             if (cells[i].button != null)
+            {
+                // Find the Image on the Button or anywhere beneath it.
+                cells[i].image = cells[i].button.GetComponentInChildren<Image>(true);
+
+                if (cells[i].image == null)
+                {
+                    Debug.LogWarning(
+                        $"No UI Image found on {cells[i].button.name} or its children.",
+                        cells[i].button);
+                }
+
                 cells[i].button.onClick.AddListener(() => ToggleCell(index));
+            }
+            else
+            {
+                Debug.LogWarning($"No Button assigned for grid cell {i}.", this);
+            }
+
+            if (cells[i].image != null && cells[i].tileSprite != null)
+            {
+                cells[i].image.sprite = cells[i].tileSprite;
+                cells[i].image.preserveAspect = true;
+            }
         }
     }
 
@@ -65,9 +87,6 @@ public class GridRecapGame : MonoBehaviour
         ResetGame();
     }
 
-    /// <summary>
-    /// Copies the Inspector question into the linked TMP text object.
-    /// </summary>
     public void ApplyQuestion()
     {
         if (promptText != null)
@@ -76,9 +95,6 @@ public class GridRecapGame : MonoBehaviour
             Debug.LogWarning("GridRecapGame: Assign a TMP text object to Prompt Text.", this);
     }
 
-    /// <summary>
-    /// Optional: lets another script change the question at runtime.
-    /// </summary>
     public void SetQuestion(string newQuestion)
     {
         question = newQuestion;
@@ -168,5 +184,17 @@ public class GridRecapGame : MonoBehaviour
 
         if (feedbackText != null)
             feedbackText.text = "";
+    }
+
+    private void OnDestroy()
+    {
+        if (cells == null)
+            return;
+
+        foreach (Cell cell in cells)
+        {
+            if (cell != null && cell.button != null)
+                cell.button.onClick.RemoveAllListeners();
+        }
     }
 }
