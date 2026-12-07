@@ -17,6 +17,7 @@ public class GridRecapGame : MonoBehaviour
         public bool isCorrect;
 
         [System.NonSerialized] public UnityAction clickListener;
+        [System.NonSerialized] public Vector3 originalScale;
     }
 
     [Header("Grid")]
@@ -38,6 +39,9 @@ public class GridRecapGame : MonoBehaviour
     public Color correctColor = Color.green;
     public Color wrongColor = Color.red;
 
+    [Header("Selection size")]
+    [Range(0.75f, 1f)] public float selectedScale = 0.93f;
+
     private bool[] selected;
     private bool completed;
 
@@ -56,6 +60,8 @@ public class GridRecapGame : MonoBehaviour
 
             if (cell.button != null)
             {
+                cell.originalScale = cell.button.transform.localScale;
+
                 int index = i;
                 cell.clickListener = () => ToggleCell(index);
                 cell.button.onClick.AddListener(cell.clickListener);
@@ -137,7 +143,7 @@ public class GridRecapGame : MonoBehaviour
             return;
 
         selected[index] = !selected[index];
-        UpdateButtonColor(index);
+        UpdateTileVisuals(index);
 
         if (feedbackText != null)
             feedbackText.text = "";
@@ -146,16 +152,25 @@ public class GridRecapGame : MonoBehaviour
             CompleteGame();
     }
 
-    private void UpdateButtonColor(int index)
+    private void UpdateTileVisuals(int index)
     {
         Cell cell = cells[index];
 
-        if (cell == null || cell.button == null || cell.button.targetGraphic == null)
+        if (cell == null || cell.button == null)
             return;
 
-        cell.button.targetGraphic.color = !selected[index]
-            ? normalColor
-            : (cell.isCorrect ? correctColor : wrongColor);
+        bool isSelected = selected[index];
+
+        cell.button.transform.localScale = isSelected
+            ? cell.originalScale * selectedScale
+            : cell.originalScale;
+
+        if (cell.button.targetGraphic != null)
+        {
+            cell.button.targetGraphic.color = !isSelected
+                ? normalColor
+                : (cell.isCorrect ? correctColor : wrongColor);
+        }
     }
 
     private bool AreAllCorrectTilesSelected()
@@ -202,7 +217,7 @@ public class GridRecapGame : MonoBehaviour
         for (int i = 0; i < cells.Length; i++)
         {
             selected[i] = false;
-            UpdateButtonColor(i);
+            UpdateTileVisuals(i);
         }
 
         if (feedbackText != null)
