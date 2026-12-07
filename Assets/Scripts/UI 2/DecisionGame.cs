@@ -27,6 +27,7 @@ public class DecisionGame : MonoBehaviour
     public TMP_Text feedbackText;
     public GameObject feedbackPanel;
     public Button continueButton;
+    public Button finishButton;
 
     [Header("Card movement target")]
     public RectTransform cardToMove;
@@ -66,6 +67,9 @@ public class DecisionGame : MonoBehaviour
 
     private void Start()
     {
+        if (finishButton != null)
+            finishButton.gameObject.SetActive(false);
+
         SetFeedback("");
         SetWaitingForContinue(false);
 
@@ -256,6 +260,12 @@ public class DecisionGame : MonoBehaviour
 
             if (cardBorder != null)
                 cardBorder.gameObject.SetActive(false);
+
+            if (finishButton != null)
+            {
+                finishButton.interactable = true;
+                finishButton.gameObject.SetActive(true);
+            }
 
             return;
         }
