@@ -22,6 +22,7 @@ public class DecisionGame : MonoBehaviour
     public Image cardBorder;
     public TMP_Text questionText;
     public TMP_Text feedbackText;
+    public GameObject feedbackPanel;
     public Button continueButton;
 
     [Header("Card movement target")]
@@ -62,6 +63,7 @@ public class DecisionGame : MonoBehaviour
 
     private void Start()
     {
+        SetFeedback("");
         SetWaitingForContinue(false);
 
         if (cards == null || cards.Length == 0)
@@ -116,7 +118,6 @@ public class DecisionGame : MonoBehaviour
         if (!HasPlayableCard || !choiceMade || !waitingForContinue)
             return;
 
-        // Lock Continue before starting the slide to prevent double clicks.
         SetWaitingForContinue(false);
         StartCoroutine(SlideOutThenNext(lastChoiceWasUp));
     }
@@ -127,6 +128,15 @@ public class DecisionGame : MonoBehaviour
 
         if (continueButton != null)
             continueButton.interactable = waiting;
+    }
+
+    private void SetFeedback(string message)
+    {
+        if (feedbackText != null)
+            feedbackText.text = message;
+
+        if (feedbackPanel != null)
+            feedbackPanel.SetActive(!string.IsNullOrEmpty(message));
     }
 
     private void Choose(bool choseUp)
@@ -142,13 +152,16 @@ public class DecisionGame : MonoBehaviour
         if (cardBorder != null)
             cardBorder.color = correct ? correctBorderColor : wrongBorderColor;
 
-        if (feedbackText != null)
-            feedbackText.text = correct ? "Correct!" : "Wrong!";
-
         if (correct)
+        {
+            SetFeedback("");
             StartCoroutine(ShowCorrectFeedbackThenMove(choseUp));
+        }
         else
+        {
+            SetFeedback("Wrong!");
             StartCoroutine(StruggleThenWaitForContinue(choseUp));
+        }
     }
 
     private IEnumerator ShowCorrectFeedbackThenMove(bool choseUp)
@@ -156,7 +169,6 @@ public class DecisionGame : MonoBehaviour
         if (feedbackDelay > 0f)
             yield return new WaitForSeconds(feedbackDelay);
 
-        // Correct answers advance automatically.
         yield return SlideOutThenNext(choseUp);
     }
 
@@ -181,16 +193,11 @@ public class DecisionGame : MonoBehaviour
         }
 
         cardToMove.anchoredPosition = cardStartPosition;
-
-        // Only wrong answers unlock Enter and Continue.
         SetWaitingForContinue(true);
 
-        if (feedbackText != null)
-        {
-            feedbackText.text = continueButton != null
-                ? "Wrong! Press Enter or click Continue."
-                : "Wrong! Press Enter to continue.";
-        }
+        SetFeedback(continueButton != null
+            ? "Wrong! Press Enter or click Continue."
+            : "Wrong! Press Enter to continue.");
     }
 
     private IEnumerator SlideOutThenNext(bool choseUp)
@@ -226,9 +233,7 @@ public class DecisionGame : MonoBehaviour
         currentCardIndex++;
         choiceMade = false;
         SetWaitingForContinue(false);
-
-        if (feedbackText != null)
-            feedbackText.text = "";
+        SetFeedback("");
 
         if (currentCardIndex >= cards.Length)
         {
