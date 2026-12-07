@@ -1790,7 +1790,6 @@ GameObject:
   - component: {fileID: 573959827}
   - component: {fileID: 573959829}
   - component: {fileID: 573959828}
-  - component: {fileID: 573959830}
   m_Layer: 5
   m_Name: Specimen Container
   m_TagString: Untagged
@@ -1856,21 +1855,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 573959826}
   m_CullTransparentMesh: 1
---- !u!114 &573959830
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 573959826}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ab7ea6a694e7b4455a692b8b33bf06b3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GrossCardMovement
-  upY: 1000
-  downY: -1000
-  swipeSpeed: 1500
 --- !u!1 &589497332
 GameObject:
   m_ObjectHideFlags: 0
@@ -4119,9 +4103,15 @@ MonoBehaviour:
   cardBorder: {fileID: 573959828}
   questionText: {fileID: 1590866642}
   feedbackText: {fileID: 0}
-  cardMovement: {fileID: 573959830}
-  feedbackDelay: 1.5
+  cardToMove: {fileID: 573959827}
+  upY: 1000
+  downY: -1000
+  moveSpeed: 1500
+  feedbackDelay: 0.5
   slideDelay: 0.8
+  struggleDistance: 10.9
+  struggleSpeed: 10
+  wobbleAmount: 2
   neutralBorderColor: {r: 1, g: 1, b: 1, a: 1}
   correctBorderColor: {r: 0, g: 1, b: 0, a: 1}
   wrongBorderColor: {r: 1, g: 0, b: 0, a: 1}
