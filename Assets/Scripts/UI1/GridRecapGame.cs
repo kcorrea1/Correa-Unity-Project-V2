@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 using TMPro;
 
@@ -10,12 +11,12 @@ public class GridRecapGame : MonoBehaviour
         public Button button;
 
         [Header("Tile artwork")]
+        public Image artworkImage;
         public Sprite tileSprite;
 
         public bool isCorrect;
 
-        // Stored at runtime; found automatically from the Button.
-        [System.NonSerialized] public Image image;
+        [System.NonSerialized] public UnityAction clickListener;
     }
 
     [Header("Grid")]
@@ -32,7 +33,7 @@ public class GridRecapGame : MonoBehaviour
     [Header("Completion")]
     public PresentationController presentationController;
 
-    [Header("Tile colors")]
+    [Header("Button colors")]
     public Color normalColor = Color.white;
     public Color correctColor = Color.green;
     public Color wrongColor = Color.red;
@@ -49,36 +50,62 @@ public class GridRecapGame : MonoBehaviour
 
         for (int i = 0; i < cells.Length; i++)
         {
-            int index = i;
-
-            if (cells[i] == null)
+            Cell cell = cells[i];
+            if (cell == null)
                 continue;
 
-            if (cells[i].button != null)
+            if (cell.button != null)
             {
-                // Find the Image on the Button or anywhere beneath it.
-                cells[i].image = cells[i].button.GetComponentInChildren<Image>(true);
+                int index = i;
+                cell.clickListener = () => ToggleCell(index);
+                cell.button.onClick.AddListener(cell.clickListener);
 
-                if (cells[i].image == null)
-                {
-                    Debug.LogWarning(
-                        $"No UI Image found on {cells[i].button.name} or its children.",
-                        cells[i].button);
-                }
-
-                cells[i].button.onClick.AddListener(() => ToggleCell(index));
+                if (cell.button.targetGraphic == null)
+                    Debug.LogWarning($"Grid cell {i}: assign the Button's Target Graphic.", cell.button);
             }
             else
             {
-                Debug.LogWarning($"No Button assigned for grid cell {i}.", this);
+                Debug.LogWarning($"Grid cell {i}: assign a Button.", this);
             }
 
-            if (cells[i].image != null && cells[i].tileSprite != null)
-            {
-                cells[i].image.sprite = cells[i].tileSprite;
-                cells[i].image.preserveAspect = true;
-            }
+            SetTileArtwork(cell, i);
         }
+    }
+
+    private void SetTileArtwork(Cell cell, int index)
+    {
+        Image artwork = cell.artworkImage;
+
+        if (artwork == null)
+        {
+            Debug.LogWarning(
+                $"Grid cell {index}: assign the child Artwork Image under the mask.",
+                this
+            );
+            return;
+        }
+
+        artwork.sprite = cell.tileSprite;
+        artwork.preserveAspect = true;
+
+        if (cell.tileSprite == null)
+            return;
+
+        AspectRatioFitter fitter = artwork.GetComponent<AspectRatioFitter>();
+
+        if (fitter == null)
+        {
+            Debug.LogWarning(
+                $"Grid cell {index}: add an Aspect Ratio Fitter to the Artwork Slot.",
+                artwork
+            );
+            return;
+        }
+
+        Rect spriteRect = cell.tileSprite.rect;
+        fitter.aspectRatio = spriteRect.width / spriteRect.height;
+        fitter.aspectMode = AspectRatioFitter.AspectMode.WidthControlsHeight;
+        artwork.preserveAspect = false;
     }
 
     private void OnEnable()
@@ -92,7 +119,7 @@ public class GridRecapGame : MonoBehaviour
         if (promptText != null)
             promptText.text = question;
         else
-            Debug.LogWarning("GridRecapGame: Assign a TMP text object to Prompt Text.", this);
+            Debug.LogWarning("GridRecapGame: Assign Prompt Text.", this);
     }
 
     public void SetQuestion(string newQuestion)
@@ -110,19 +137,25 @@ public class GridRecapGame : MonoBehaviour
             return;
 
         selected[index] = !selected[index];
-
-        if (cells[index].image != null)
-        {
-            cells[index].image.color = !selected[index]
-                ? normalColor
-                : (cells[index].isCorrect ? correctColor : wrongColor);
-        }
+        UpdateButtonColor(index);
 
         if (feedbackText != null)
             feedbackText.text = "";
 
         if (AreAllCorrectTilesSelected())
             CompleteGame();
+    }
+
+    private void UpdateButtonColor(int index)
+    {
+        Cell cell = cells[index];
+
+        if (cell == null || cell.button == null || cell.button.targetGraphic == null)
+            return;
+
+        cell.button.targetGraphic.color = !selected[index]
+            ? normalColor
+            : (cell.isCorrect ? correctColor : wrongColor);
     }
 
     private bool AreAllCorrectTilesSelected()
@@ -154,22 +187,14 @@ public class GridRecapGame : MonoBehaviour
             feedbackText.text = "Correct! Select Continue to move on.";
 
         if (presentationController != null)
-        {
-            Debug.Log("Grid game complete; calling PresentationController.");
             presentationController.MiniGameFinished();
-        }
         else
-        {
             Debug.LogWarning("Assign the PresentationController.", this);
-        }
     }
 
     private void ResetGame()
     {
         completed = false;
-
-        if (cells == null)
-            cells = new Cell[0];
 
         if (selected == null || selected.Length != cells.Length)
             selected = new bool[cells.Length];
@@ -177,9 +202,7 @@ public class GridRecapGame : MonoBehaviour
         for (int i = 0; i < cells.Length; i++)
         {
             selected[i] = false;
-
-            if (cells[i] != null && cells[i].image != null)
-                cells[i].image.color = normalColor;
+            UpdateButtonColor(i);
         }
 
         if (feedbackText != null)
@@ -193,8 +216,8 @@ public class GridRecapGame : MonoBehaviour
 
         foreach (Cell cell in cells)
         {
-            if (cell != null && cell.button != null)
-                cell.button.onClick.RemoveAllListeners();
+            if (cell != null && cell.button != null && cell.clickListener != null)
+                cell.button.onClick.RemoveListener(cell.clickListener);
         }
     }
 }
