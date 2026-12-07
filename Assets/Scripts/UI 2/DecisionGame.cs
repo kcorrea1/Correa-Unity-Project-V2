@@ -29,6 +29,11 @@ public class DecisionGame : MonoBehaviour
     public float downY = -700f;
     [Min(1f)] public float moveSpeed = 800f;
 
+    [Header("Card appearance")]
+    [Min(0f)] public float popDuration = 0.25f;
+    [Min(1f)] public float popStartScale = 1.08f;
+    [Range(0.9f, 1f)] public float popDipScale = 0.98f;
+
     [Header("Timing")]
     [Min(0f)] public float feedbackDelay = 1.5f;
     [Min(0f)] public float slideDelay = 0.8f;
@@ -47,7 +52,9 @@ public class DecisionGame : MonoBehaviour
     private bool choiceMade;
     private bool waitingForEnter;
     private bool lastChoiceWasUp;
+    private bool isPopping;
     private Vector2 cardStartPosition;
+    private Vector3 cardStartScale;
 
     private void Start()
     {
@@ -64,6 +71,7 @@ public class DecisionGame : MonoBehaviour
         }
 
         cardStartPosition = cardToMove.anchoredPosition;
+        cardStartScale = cardToMove.localScale;
         ShowCard();
     }
 
@@ -87,7 +95,7 @@ public class DecisionGame : MonoBehaviour
             return;
         }
 
-        if (choiceMade)
+        if (choiceMade || isPopping)
             return;
 
         if (keyboard.upArrowKey.wasPressedThisFrame)
@@ -102,7 +110,7 @@ public class DecisionGame : MonoBehaviour
 
     private void Choose(bool choseUp)
     {
-        if (choiceMade || cardToMove == null ||
+        if (isPopping || choiceMade || cardToMove == null ||
             cards == null || currentCardIndex >= cards.Length)
             return;
 
@@ -214,7 +222,6 @@ public class DecisionGame : MonoBehaviour
 
     private void ShowCard()
     {
-        // Restore both X and Y instantly. No entry animation.
         cardToMove.anchoredPosition = cardStartPosition;
 
         if (cardBorder != null)
@@ -225,5 +232,45 @@ public class DecisionGame : MonoBehaviour
 
         if (cardImage != null)
             cardImage.sprite = cards[currentCardIndex].image;
+
+        StartCoroutine(PlayCardPop());
+    }
+
+    private IEnumerator PlayCardPop()
+    {
+        float duration = popDuration;
+
+        if (duration <= 0f)
+        {
+            cardToMove.localScale = cardStartScale;
+            yield break;
+        }
+
+        isPopping = true;
+        cardToMove.localScale = cardStartScale * popStartScale;
+
+        float elapsed = 0f;
+        const float dipPoint = 0.65f;
+
+        while (elapsed < duration)
+        {
+            yield return null;
+            elapsed += Time.unscaledDeltaTime;
+
+            float t = Mathf.Clamp01(elapsed / duration);
+            float scale;
+
+            if (popDipScale >= 1f)
+                scale = Mathf.SmoothStep(popStartScale, 1f, t);
+            else if (t < dipPoint)
+                scale = Mathf.SmoothStep(popStartScale, popDipScale, t / dipPoint);
+            else
+                scale = Mathf.SmoothStep(popDipScale, 1f, (t - dipPoint) / (1f - dipPoint));
+
+            cardToMove.localScale = cardStartScale * scale;
+        }
+
+        cardToMove.localScale = cardStartScale;
+        isPopping = false;
     }
 }

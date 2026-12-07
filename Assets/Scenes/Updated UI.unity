@@ -4099,6 +4099,20 @@ MonoBehaviour:
     upIsCorrect: 0
   - image: {fileID: 0}
     upIsCorrect: 1
+  - image: {fileID: 0}
+    upIsCorrect: 1
+  - image: {fileID: 0}
+    upIsCorrect: 1
+  - image: {fileID: 0}
+    upIsCorrect: 1
+  - image: {fileID: 0}
+    upIsCorrect: 1
+  - image: {fileID: 0}
+    upIsCorrect: 1
+  - image: {fileID: 0}
+    upIsCorrect: 1
+  - image: {fileID: 0}
+    upIsCorrect: 1
   cardImage: {fileID: 1761668894}
   cardBorder: {fileID: 573959828}
   questionText: {fileID: 1590866642}
@@ -4107,8 +4121,11 @@ MonoBehaviour:
   upY: 1000
   downY: -1000
   moveSpeed: 1500
+  popDuration: 0.25
+  popStartScale: 1.18
+  popDipScale: 0.9476
   feedbackDelay: 0.5
-  slideDelay: 0.8
+  slideDelay: 0.2
   struggleDistance: 10.9
   struggleSpeed: 10
   wobbleAmount: 2
