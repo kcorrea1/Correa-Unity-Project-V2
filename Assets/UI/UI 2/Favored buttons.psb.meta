@@ -95,51 +95,7 @@ ScriptedImporter:
     spritePosition: {x: 0, y: 0}
   multiSpriteImportData: []
   layeredSpriteImportData:
-  - name: No
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 366
-      y: 4
-      width: 59
-      height: 35
-    spriteID: 5d294ad1ed640484487f21b0f949c65f
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 366, y: 4}
-    spritePosition: {x: 1923, y: 382}
-  - name: Favored
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 133
-      y: 436
-      width: 174
-      height: 35
-    spriteID: cdfa5ef6ab64e4454be88d94300bf426
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 133, y: 436}
-    spritePosition: {x: 1864, y: 1284}
-  - name: Rectangle 1
+  - name: No Button
     originalName: 
     pivot: {x: 0.5, y: 0.5}
     alignment: 0
@@ -149,9 +105,9 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 354
-      height: 100
-    spriteID: 3205b0cad32264d6bab20722a2f9368b
+      width: 334
+      height: 166
+    spriteID: dd31b8757d2a64a289a18ba8a9a65650
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -159,9 +115,9 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 2, y: 2}
-    spritePosition: {x: 1774, y: 1252}
-  - name: Rectangle 1
+    uvTransform: {x: 4, y: 4}
+    spritePosition: {x: 2053, y: 648}
+  - name: Yes
     originalName: 
     pivot: {x: 0.5, y: 0.5}
     alignment: 0
@@ -170,10 +126,10 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 4
-      y: 112
-      width: 354
-      height: 100
-    spriteID: fc2fd6d7bfeb04539b1a4bbeefa765b5
+      y: 178
+      width: 334
+      height: 166
+    spriteID: a3bd0db3a6a6e4f879bc46f1ff3f0093
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -181,228 +137,8 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 2, y: 110}
-    spritePosition: {x: 1774, y: 1234}
-  - name: Line 1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 411
-      y: 47
-      width: 11
-      height: 54
-    spriteID: 4412f112ca6ee47d4a035f5f03c83cb9
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 410, y: 46}
-    spritePosition: {x: 2207, y: 377}
-  - name: Triangle 1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 433
-      y: 4
-      width: 37
-      height: 32
-    spriteID: 88b920db8e1414049a41bbc96e22715b
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 431, y: 2}
-    spritePosition: {x: 2194, y: 356}
-  - name: Rectangle 1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 220
-      width: 354
-      height: 100
-    spriteID: 3697a2f92441047149f255b95967307d
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 2, y: 218}
-    spritePosition: {x: 1775, y: 349}
-  - name: Rectangle 1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 328
-      width: 354
-      height: 100
-    spriteID: da2a8c14ded4a4ad98361cb2cd8f7942
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 2, y: 326}
-    spritePosition: {x: 1776, y: 331}
-  - name: Rectangle 1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 436
-      width: 121
-      height: 104
-    spriteID: ef9d0476c5f644eabba7516662317652
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 2, y: 435}
-    spritePosition: {x: 2152, y: 345}
-  - name: Rectangle 1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 548
-      width: 121
-      height: 104
-    spriteID: 6cab3b5fa7454436e95ff7eb15d7f245
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 2, y: 547}
-    spritePosition: {x: 2152, y: 331}
-  - name: Line 1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 430
-      y: 47
-      width: 11
-      height: 54
-    spriteID: 7d730261fb16b4920b1a92d11f1dcd55
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 428, y: 46}
-    spritePosition: {x: 2208, y: 1263}
-  - name: Triangle 1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 366
-      y: 47
-      width: 37
-      height: 32
-    spriteID: e7a464c7aa4754bca92011090eb2870e
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 364, y: 45}
-    spritePosition: {x: 2195, y: 1307}
-  - name: Rectangle 1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 660
-      width: 121
-      height: 104
-    spriteID: 533aa766813de45b2863f81d59d33cd5
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 2, y: 659}
-    spritePosition: {x: 2152, y: 1248}
-  - name: Rectangle 1
-    originalName: 
-    pivot: {x: 0.5, y: 0.5}
-    alignment: 0
-    border: {x: 0, y: 0, z: 0, w: 0}
-    customData: 
-    rect:
-      serializedVersion: 2
-      x: 4
-      y: 772
-      width: 121
-      height: 104
-    spriteID: 5fb6d9fcdf8514a1f903fe1ea5320f50
-    spriteBone: []
-    spriteOutline: []
-    vertices: []
-    spritePhysicsOutline: []
-    indices: 
-    edges: []
-    tessellationDetail: 0
-    uvTransform: {x: 2, y: 771}
-    spritePosition: {x: 2152, y: 1234}
+    uvTransform: {x: 4, y: 178}
+    spritePosition: {x: 2060, y: 841}
   spriteImportData: []
   rigSpriteImportData: []
   sharedRigSpriteImportData: []
@@ -450,155 +186,25 @@ ScriptedImporter:
   resliceFromLayer: 0
   pSDLayerImportSetting: []
   psdLayers:
-  - name: No
-    spriteName: No
+  - name: No Button
+    spriteName: No Button
     isGroup: 0
     parentIndex: -1
-    spriteID: 5d294ad1ed640484487f21b0f949c65f
-    layerID: 29
-    mosaicPosition: {x: 366, y: 4}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Favored
-    spriteName: Favored
-    isGroup: 0
-    parentIndex: -1
-    spriteID: cdfa5ef6ab64e4454be88d94300bf426
-    layerID: 28
-    mosaicPosition: {x: 133, y: 436}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Rectangle 1
-    spriteName: Rectangle 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 3205b0cad32264d6bab20722a2f9368b
-    layerID: 27
+    spriteID: dd31b8757d2a64a289a18ba8a9a65650
+    layerID: 44
     mosaicPosition: {x: 4, y: 4}
     flatten: 0
     isImported: 1
     isVisible: 1
-  - name: Rectangle 1
-    spriteName: Rectangle 1
+  - name: Yes
+    spriteName: Yes
     isGroup: 0
     parentIndex: -1
-    spriteID: fc2fd6d7bfeb04539b1a4bbeefa765b5
-    layerID: 26
-    mosaicPosition: {x: 4, y: 112}
+    spriteID: a3bd0db3a6a6e4f879bc46f1ff3f0093
+    layerID: 43
+    mosaicPosition: {x: 4, y: 178}
     flatten: 0
     isImported: 1
-    isVisible: 1
-  - name: Line 1
-    spriteName: Line 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 4412f112ca6ee47d4a035f5f03c83cb9
-    layerID: 25
-    mosaicPosition: {x: 411, y: 47}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Triangle 1
-    spriteName: Triangle 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 88b920db8e1414049a41bbc96e22715b
-    layerID: 24
-    mosaicPosition: {x: 433, y: 4}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Rectangle 1
-    spriteName: Rectangle 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 3697a2f92441047149f255b95967307d
-    layerID: 23
-    mosaicPosition: {x: 4, y: 220}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Rectangle 1
-    spriteName: Rectangle 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: da2a8c14ded4a4ad98361cb2cd8f7942
-    layerID: 22
-    mosaicPosition: {x: 4, y: 328}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Rectangle 1
-    spriteName: Rectangle 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: ef9d0476c5f644eabba7516662317652
-    layerID: 21
-    mosaicPosition: {x: 4, y: 436}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Rectangle 1
-    spriteName: Rectangle 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 6cab3b5fa7454436e95ff7eb15d7f245
-    layerID: 20
-    mosaicPosition: {x: 4, y: 548}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Line 1
-    spriteName: Line 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 7d730261fb16b4920b1a92d11f1dcd55
-    layerID: 19
-    mosaicPosition: {x: 430, y: 47}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Triangle 1
-    spriteName: Triangle 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: e7a464c7aa4754bca92011090eb2870e
-    layerID: 18
-    mosaicPosition: {x: 366, y: 47}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Rectangle 1
-    spriteName: Rectangle 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 533aa766813de45b2863f81d59d33cd5
-    layerID: 17
-    mosaicPosition: {x: 4, y: 660}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Rectangle 1
-    spriteName: Rectangle 1
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 5fb6d9fcdf8514a1f903fe1ea5320f50
-    layerID: 16
-    mosaicPosition: {x: 4, y: 772}
-    flatten: 0
-    isImported: 1
-    isVisible: 1
-  - name: Layer 1
-    spriteName: 
-    isGroup: 0
-    parentIndex: -1
-    spriteID: 52c01653977fb4b25aa51c4a4e9f3acd
-    layerID: 10
-    mosaicPosition: {x: 0, y: 0}
-    flatten: 0
-    isImported: 0
     isVisible: 1
   - name: Background
     spriteName: 
