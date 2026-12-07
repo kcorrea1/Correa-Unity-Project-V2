@@ -11,6 +11,9 @@ public class DecisionGame : MonoBehaviour
     {
         public Sprite image;
         public bool upIsCorrect;
+
+        [TextArea(2, 5)]
+        public string wrongAnswerFeedback;
     }
 
     [TextArea]
@@ -139,6 +142,12 @@ public class DecisionGame : MonoBehaviour
             feedbackPanel.SetActive(!string.IsNullOrEmpty(message));
     }
 
+    private string GetWrongAnswerFeedback()
+    {
+        string message = cards[currentCardIndex].wrongAnswerFeedback;
+        return string.IsNullOrWhiteSpace(message) ? "Wrong!" : message;
+    }
+
     private void Choose(bool choseUp)
     {
         if (!HasPlayableCard || isPopping || choiceMade)
@@ -159,7 +168,7 @@ public class DecisionGame : MonoBehaviour
         }
         else
         {
-            SetFeedback("Wrong!");
+            SetFeedback(GetWrongAnswerFeedback());
             StartCoroutine(StruggleThenWaitForContinue(choseUp));
         }
     }
@@ -195,9 +204,11 @@ public class DecisionGame : MonoBehaviour
         cardToMove.anchoredPosition = cardStartPosition;
         SetWaitingForContinue(true);
 
-        SetFeedback(continueButton != null
-            ? "Wrong! Press Enter or click Continue."
-            : "Wrong! Press Enter to continue.");
+        string prompt = continueButton != null
+            ? "Press Enter or click Continue."
+            : "Press Enter to continue.";
+
+        SetFeedback(GetWrongAnswerFeedback() + "\n\n" + prompt);
     }
 
     private IEnumerator SlideOutThenNext(bool choseUp)
@@ -297,7 +308,9 @@ public class DecisionGame : MonoBehaviour
             else if (t < dipPoint)
                 scale = Mathf.SmoothStep(popStartScale, popDipScale, t / dipPoint);
             else
-                scale = Mathf.SmoothStep(popDipScale, 1f, (t - dipPoint) / (1f - dipPoint));
+                scale = Mathf.SmoothStep(
+                    popDipScale, 1f, (t - dipPoint) / (1f - dipPoint)
+                );
 
             cardToMove.localScale = cardStartScale * scale;
         }
