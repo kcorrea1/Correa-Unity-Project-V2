@@ -15,6 +15,10 @@ public class GridRecapGame : MonoBehaviour
         public Image artworkImage;
         public Sprite tileSprite;
 
+        [Header("Wrong-answer feedback")]
+        [TextArea(2, 5)]
+        public string wrongAnswerFeedback;
+
         public bool isCorrect;
 
         [System.NonSerialized] public UnityAction clickListener;
@@ -32,7 +36,15 @@ public class GridRecapGame : MonoBehaviour
     [TextArea(2, 5)]
     public string question;
 
+    [Tooltip("Optional text used for game-completion feedback.")]
     public TMP_Text feedbackText;
+
+    [Header("Wrong-answer feedback panel")]
+    [Tooltip("Panel to show when a wrong cell is selected.")]
+    public GameObject wrongAnswerPanel;
+
+    [Tooltip("Text component inside the wrong-answer panel.")]
+    public TMP_Text wrongAnswerPanelText;
 
     [Header("Completion")]
     public PresentationController presentationController;
@@ -43,7 +55,8 @@ public class GridRecapGame : MonoBehaviour
     public Color wrongColor = Color.red;
 
     [Header("Selection size")]
-    [Range(0.75f, 1f)] public float selectedScale = 0.93f;
+    [Range(0.75f, 1f)]
+    public float selectedScale = 0.93f;
 
     [Header("Wrong-answer struggle")]
     public float struggleDistance = 10.9f;
@@ -75,10 +88,12 @@ public class GridRecapGame : MonoBehaviour
                 cell.button.onClick.AddListener(cell.clickListener);
 
                 if (cell.button.targetGraphic == null)
+                {
                     Debug.LogWarning(
                         $"Grid cell {i}: assign the Button's Target Graphic.",
                         cell.button
                     );
+                }
             }
             else
             {
@@ -86,8 +101,10 @@ public class GridRecapGame : MonoBehaviour
             }
 
             if (cell.artworkImage != null)
+            {
                 cell.artworkOriginalPosition =
                     cell.artworkImage.rectTransform.anchoredPosition;
+            }
 
             SetTileArtwork(cell, i);
         }
@@ -162,13 +179,37 @@ public class GridRecapGame : MonoBehaviour
         UpdateTileVisuals(index);
 
         if (selected[index] && !cell.isCorrect)
+        {
+            ShowWrongAnswerFeedback(cell);
             StartWrongAnswerStruggle(cell);
+        }
+
+        if (selected[index] && cell.isCorrect)
+            HideWrongAnswerPanel();
 
         if (feedbackText != null)
             feedbackText.text = "";
 
         if (AreAllCorrectTilesSelected())
             CompleteGame();
+    }
+
+    private void ShowWrongAnswerFeedback(Cell cell)
+    {
+        if (wrongAnswerPanelText != null)
+            wrongAnswerPanelText.text = cell.wrongAnswerFeedback;
+
+        if (wrongAnswerPanel != null)
+            wrongAnswerPanel.SetActive(true);
+    }
+
+    /// <summary>
+    /// You can also connect this method to a Close button's OnClick event.
+    /// </summary>
+    public void HideWrongAnswerPanel()
+    {
+        if (wrongAnswerPanel != null)
+            wrongAnswerPanel.SetActive(false);
     }
 
     private void StartWrongAnswerStruggle(Cell cell)
@@ -187,7 +228,6 @@ public class GridRecapGame : MonoBehaviour
         RectTransform artworkRect = cell.artworkImage.rectTransform;
         float elapsed = 0f;
 
-        // Brief struggle, similar to the DecisionGame feedback movement.
         const float duration = 0.6f;
 
         while (elapsed < duration)
@@ -256,6 +296,7 @@ public class GridRecapGame : MonoBehaviour
             return;
 
         completed = true;
+        HideWrongAnswerPanel();
 
         if (feedbackText != null)
             feedbackText.text = "Correct! Select Continue to move on.";
@@ -272,6 +313,8 @@ public class GridRecapGame : MonoBehaviour
 
         if (selected == null || selected.Length != cells.Length)
             selected = new bool[cells.Length];
+
+        HideWrongAnswerPanel();
 
         for (int i = 0; i < cells.Length; i++)
         {
