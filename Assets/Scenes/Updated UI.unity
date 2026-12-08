@@ -2199,7 +2199,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &589497333
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2278,11 +2278,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DecisionPanelIntro
   character: {fileID: 0}
-  card: {fileID: 573959827}
   characterOffsetBelow: 500
   characterDuration: 0.6
-  cardDuration: 0.35
-  cardStartScale: 0.8
+  decisionGame: {fileID: 0}
+  hasPlayed: 0
+  characterRestPosition: {x: 0, y: 0}
 --- !u!1 &638577792
 GameObject:
   m_ObjectHideFlags: 0

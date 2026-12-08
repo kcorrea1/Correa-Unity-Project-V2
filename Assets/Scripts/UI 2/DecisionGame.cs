@@ -63,7 +63,9 @@ public class DecisionGame : MonoBehaviour
     private Vector3 cardStartScale;
 
     private bool HasPlayableCard =>
-        cardToMove != null && cards != null && currentCardIndex < cards.Length;
+        cardToMove != null &&
+        cards != null &&
+        currentCardIndex < cards.Length;
 
     private void Start()
     {
@@ -363,7 +365,9 @@ public class DecisionGame : MonoBehaviour
                 scale = Mathf.SmoothStep(popStartScale, popDipScale, t / dipPoint);
             else
                 scale = Mathf.SmoothStep(
-                    popDipScale, 1f, (t - dipPoint) / (1f - dipPoint)
+                    popDipScale,
+                    1f,
+                    (t - dipPoint) / (1f - dipPoint)
                 );
 
             cardToMove.localScale = cardStartScale * scale;
