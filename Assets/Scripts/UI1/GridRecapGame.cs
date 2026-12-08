@@ -46,6 +46,16 @@ public class GridRecapGame : MonoBehaviour
     [Tooltip("Text component inside the wrong-answer panel.")]
     public TMP_Text wrongAnswerPanelText;
 
+    [Header("Wrong-answer comparison images")]
+    [Tooltip("First panel image. Assign this image in the Inspector.")]
+    public Image comparisonImage;
+
+    [Tooltip("Sprite displayed in the first panel image.")]
+    public Sprite comparisonSprite;
+
+    [Tooltip("Second panel image. Displays the artwork from the wrong cell clicked.")]
+    public Image selectedTileFeedbackImage;
+
     [Header("Completion")]
     public PresentationController presentationController;
 
@@ -199,12 +209,28 @@ public class GridRecapGame : MonoBehaviour
         if (wrongAnswerPanelText != null)
             wrongAnswerPanelText.text = cell.wrongAnswerFeedback;
 
+        if (comparisonImage != null)
+        {
+            comparisonImage.sprite = comparisonSprite;
+            comparisonImage.enabled = comparisonSprite != null;
+        }
+
+        if (selectedTileFeedbackImage != null)
+        {
+            Sprite clickedSprite = cell.artworkImage != null
+                ? cell.artworkImage.sprite
+                : cell.tileSprite;
+
+            selectedTileFeedbackImage.sprite = clickedSprite;
+            selectedTileFeedbackImage.enabled = clickedSprite != null;
+        }
+
         if (wrongAnswerPanel != null)
             wrongAnswerPanel.SetActive(true);
     }
 
     /// <summary>
-    /// You can also connect this method to a Close button's OnClick event.
+    /// Connect this method to the feedback panel's Close button OnClick event.
     /// </summary>
     public void HideWrongAnswerPanel()
     {
