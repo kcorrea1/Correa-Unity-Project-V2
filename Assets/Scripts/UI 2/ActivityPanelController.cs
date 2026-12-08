@@ -36,6 +36,15 @@ public class ActivityPanelController : MonoBehaviour
         ShowStep(currentStep);
     }
 
+    public void PreviousPanel()
+    {
+        if (sequence == null || sequence.Length == 0)
+            return;
+
+        currentStep = (currentStep - 1 + sequence.Length) % sequence.Length;
+        ShowStep(currentStep);
+    }
+
     private void ShowStep(int stepIndex)
     {
         // Hide every panel used in the sequence.

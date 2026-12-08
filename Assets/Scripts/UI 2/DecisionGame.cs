@@ -57,8 +57,8 @@ public class DecisionGame : MonoBehaviour
     private int currentCardIndex;
     private bool choiceMade;
     private bool waitingForContinue;
-    private bool lastChoiceWasUp;
     private bool isPopping;
+    private bool isShaking;
     private Vector2 cardStartPosition;
     private Vector3 cardStartScale;
 
@@ -99,11 +99,10 @@ public class DecisionGame : MonoBehaviour
 
         if (waitingForContinue)
         {
-            if (keyboard.enterKey.wasPressedThisFrame ||
-                keyboard.numpadEnterKey.wasPressedThisFrame)
-            {
-                ContinueAfterAnswer();
-            }
+            if (keyboard.upArrowKey.wasPressedThisFrame)
+                ChooseUp();
+            else if (keyboard.downArrowKey.wasPressedThisFrame)
+                ChooseDown();
 
             return;
         }
@@ -117,16 +116,63 @@ public class DecisionGame : MonoBehaviour
             ChooseDown();
     }
 
-    public void ChooseUp() => Choose(true);
-    public void ChooseDown() => Choose(false);
+    public void ChooseUp()
+    {
+        if (waitingForContinue)
+        {
+            ContinueAfterAnswer(true);
+            return;
+        }
 
-    public void ContinueAfterAnswer()
+        Choose(true);
+    }
+
+    public void ChooseDown()
+    {
+        if (waitingForContinue)
+        {
+            ContinueAfterAnswer(false);
+            return;
+        }
+
+        Choose(false);
+    }
+
+    private void ContinueAfterAnswer(bool slideUp)
     {
         if (!HasPlayableCard || !choiceMade || !waitingForContinue)
             return;
 
         SetWaitingForContinue(false);
-        StartCoroutine(SlideOutThenNext(lastChoiceWasUp));
+        StartCoroutine(SlideOutThenNext(slideUp));
+    }
+
+    private void ShakeCard()
+    {
+        if (!isShaking)
+            StartCoroutine(ShakeCardCoroutine());
+    }
+
+    private IEnumerator ShakeCardCoroutine()
+    {
+        isShaking = true;
+
+        float duration = 0.4f;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+
+            float wobble = Mathf.Sin(elapsed * 40f) * wobbleAmount;
+            cardToMove.anchoredPosition =
+                cardStartPosition + new Vector2(wobble, 0f);
+
+            yield return null;
+        }
+
+        cardToMove.anchoredPosition = cardStartPosition;
+        isShaking = false;
     }
 
     private void SetWaitingForContinue(bool waiting)
@@ -158,7 +204,6 @@ public class DecisionGame : MonoBehaviour
             return;
 
         choiceMade = true;
-        lastChoiceWasUp = choseUp;
 
         bool correct = choseUp == cards[currentCardIndex].upIsCorrect;
 
@@ -208,11 +253,10 @@ public class DecisionGame : MonoBehaviour
         cardToMove.anchoredPosition = cardStartPosition;
         SetWaitingForContinue(true);
 
-        string prompt = continueButton != null
-            ? "Press Enter or click Continue."
-            : "Press Enter to continue.";
-
-        SetFeedback(GetWrongAnswerFeedback() + "\n\n" + prompt);
+        SetFeedback(
+            GetWrongAnswerFeedback() +
+            "\n\nPress Up or Down to continue."
+        );
     }
 
     private IEnumerator SlideOutThenNext(bool choseUp)
