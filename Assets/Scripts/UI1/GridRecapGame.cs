@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -18,6 +19,8 @@ public class GridRecapGame : MonoBehaviour
 
         [System.NonSerialized] public UnityAction clickListener;
         [System.NonSerialized] public Vector3 originalScale;
+        [System.NonSerialized] public Vector2 artworkOriginalPosition;
+        [System.NonSerialized] public Coroutine struggleCoroutine;
     }
 
     [Header("Grid")]
@@ -41,6 +44,11 @@ public class GridRecapGame : MonoBehaviour
 
     [Header("Selection size")]
     [Range(0.75f, 1f)] public float selectedScale = 0.93f;
+
+    [Header("Wrong-answer struggle")]
+    public float struggleDistance = 10.9f;
+    public float struggleSpeed = 10f;
+    public float wobbleAmount = 2f;
 
     private bool[] selected;
     private bool completed;
@@ -67,12 +75,19 @@ public class GridRecapGame : MonoBehaviour
                 cell.button.onClick.AddListener(cell.clickListener);
 
                 if (cell.button.targetGraphic == null)
-                    Debug.LogWarning($"Grid cell {i}: assign the Button's Target Graphic.", cell.button);
+                    Debug.LogWarning(
+                        $"Grid cell {i}: assign the Button's Target Graphic.",
+                        cell.button
+                    );
             }
             else
             {
                 Debug.LogWarning($"Grid cell {i}: assign a Button.", this);
             }
+
+            if (cell.artworkImage != null)
+                cell.artworkOriginalPosition =
+                    cell.artworkImage.rectTransform.anchoredPosition;
 
             SetTileArtwork(cell, i);
         }
@@ -139,17 +154,61 @@ public class GridRecapGame : MonoBehaviour
         if (completed || index < 0 || index >= cells.Length)
             return;
 
-        if (cells[index] == null)
+        Cell cell = cells[index];
+        if (cell == null)
             return;
 
         selected[index] = !selected[index];
         UpdateTileVisuals(index);
+
+        if (selected[index] && !cell.isCorrect)
+            StartWrongAnswerStruggle(cell);
 
         if (feedbackText != null)
             feedbackText.text = "";
 
         if (AreAllCorrectTilesSelected())
             CompleteGame();
+    }
+
+    private void StartWrongAnswerStruggle(Cell cell)
+    {
+        if (cell.artworkImage == null)
+            return;
+
+        if (cell.struggleCoroutine != null)
+            StopCoroutine(cell.struggleCoroutine);
+
+        cell.struggleCoroutine = StartCoroutine(WrongAnswerStruggle(cell));
+    }
+
+    private IEnumerator WrongAnswerStruggle(Cell cell)
+    {
+        RectTransform artworkRect = cell.artworkImage.rectTransform;
+        float elapsed = 0f;
+
+        // Brief struggle, similar to the DecisionGame feedback movement.
+        const float duration = 0.6f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+
+            float progress = Mathf.PingPong(elapsed * struggleSpeed, 1f);
+            float wobble =
+                Mathf.Sin(elapsed * struggleSpeed * 8f) * wobbleAmount;
+
+            artworkRect.anchoredPosition =
+                cell.artworkOriginalPosition + new Vector2(
+                    wobble,
+                    -struggleDistance * progress
+                );
+
+            yield return null;
+        }
+
+        artworkRect.anchoredPosition = cell.artworkOriginalPosition;
+        cell.struggleCoroutine = null;
     }
 
     private void UpdateTileVisuals(int index)
@@ -217,7 +276,23 @@ public class GridRecapGame : MonoBehaviour
         for (int i = 0; i < cells.Length; i++)
         {
             selected[i] = false;
-            UpdateTileVisuals(i);
+
+            if (cells[i] != null)
+            {
+                if (cells[i].struggleCoroutine != null)
+                {
+                    StopCoroutine(cells[i].struggleCoroutine);
+                    cells[i].struggleCoroutine = null;
+                }
+
+                if (cells[i].artworkImage != null)
+                {
+                    cells[i].artworkImage.rectTransform.anchoredPosition =
+                        cells[i].artworkOriginalPosition;
+                }
+
+                UpdateTileVisuals(i);
+            }
         }
 
         if (feedbackText != null)
@@ -231,7 +306,13 @@ public class GridRecapGame : MonoBehaviour
 
         foreach (Cell cell in cells)
         {
-            if (cell != null && cell.button != null && cell.clickListener != null)
+            if (cell == null)
+                continue;
+
+            if (cell.struggleCoroutine != null)
+                StopCoroutine(cell.struggleCoroutine);
+
+            if (cell.button != null && cell.clickListener != null)
                 cell.button.onClick.RemoveListener(cell.clickListener);
         }
     }
