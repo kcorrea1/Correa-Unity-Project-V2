@@ -56,6 +56,17 @@ public class GridRecapGame : MonoBehaviour
     [Tooltip("Second panel image. Displays the artwork from the wrong cell clicked.")]
     public Image selectedTileFeedbackImage;
 
+    [Header("Feedback panel slide animation")]
+    [Min(0f)]
+    [Tooltip("Time to wait before the panel starts sliding in, in seconds.")]
+    public float panelSlideDelay = 0f;
+
+    [Min(0.01f)]
+    public float panelSlideDuration = 0.35f;
+
+    [Tooltip("Distance below the panel's resting position where it starts, in UI units.")]
+    public float panelSlideOffset = 600f;
+
     [Header("Completion")]
     public PresentationController presentationController;
 
@@ -76,12 +87,19 @@ public class GridRecapGame : MonoBehaviour
     private bool[] selected;
     private bool completed;
 
+    private Coroutine panelSlideCoroutine;
+    private RectTransform wrongAnswerPanelRect;
+    private Vector2 panelShownPosition;
+    private bool panelPositionCached;
+
     private void Awake()
     {
         if (cells == null)
             cells = new Cell[0];
 
         selected = new bool[cells.Length];
+
+        CachePanelPosition();
 
         for (int i = 0; i < cells.Length; i++)
         {
@@ -117,6 +135,21 @@ public class GridRecapGame : MonoBehaviour
             }
 
             SetTileArtwork(cell, i);
+        }
+    }
+
+    private void CachePanelPosition()
+    {
+        if (wrongAnswerPanel == null)
+            return;
+
+        wrongAnswerPanelRect =
+            wrongAnswerPanel.GetComponent<RectTransform>();
+
+        if (wrongAnswerPanelRect != null)
+        {
+            panelShownPosition = wrongAnswerPanelRect.anchoredPosition;
+            panelPositionCached = true;
         }
     }
 
@@ -225,8 +258,53 @@ public class GridRecapGame : MonoBehaviour
             selectedTileFeedbackImage.enabled = clickedSprite != null;
         }
 
-        if (wrongAnswerPanel != null)
-            wrongAnswerPanel.SetActive(true);
+        if (wrongAnswerPanel == null)
+            return;
+
+        CachePanelPosition();
+
+        if (panelSlideCoroutine != null)
+            StopCoroutine(panelSlideCoroutine);
+
+        wrongAnswerPanel.SetActive(true);
+
+        if (wrongAnswerPanelRect != null && panelPositionCached)
+            panelSlideCoroutine = StartCoroutine(SlidePanelIn());
+    }
+
+    private IEnumerator SlidePanelIn()
+    {
+        Vector2 startPosition =
+            panelShownPosition + Vector2.down * panelSlideOffset;
+
+        // Put the panel below its resting position before waiting.
+        wrongAnswerPanelRect.anchoredPosition = startPosition;
+
+        if (panelSlideDelay > 0f)
+            yield return new WaitForSecondsRealtime(panelSlideDelay);
+
+        float elapsed = 0f;
+        float duration = Mathf.Max(0.01f, panelSlideDuration);
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float progress = Mathf.Clamp01(elapsed / duration);
+
+            // Ease out so the panel slows as it reaches its resting position.
+            float easedProgress = 1f - Mathf.Pow(1f - progress, 3f);
+
+            wrongAnswerPanelRect.anchoredPosition = Vector2.Lerp(
+                startPosition,
+                panelShownPosition,
+                easedProgress
+            );
+
+            yield return null;
+        }
+
+        wrongAnswerPanelRect.anchoredPosition = panelShownPosition;
+        panelSlideCoroutine = null;
     }
 
     /// <summary>
@@ -234,6 +312,15 @@ public class GridRecapGame : MonoBehaviour
     /// </summary>
     public void HideWrongAnswerPanel()
     {
+        if (panelSlideCoroutine != null)
+        {
+            StopCoroutine(panelSlideCoroutine);
+            panelSlideCoroutine = null;
+        }
+
+        if (wrongAnswerPanelRect != null && panelPositionCached)
+            wrongAnswerPanelRect.anchoredPosition = panelShownPosition;
+
         if (wrongAnswerPanel != null)
             wrongAnswerPanel.SetActive(false);
     }
