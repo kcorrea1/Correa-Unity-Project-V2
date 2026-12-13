@@ -103,8 +103,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 88
-      y: 958
+      x: 601
+      y: 388
       width: 66
       height: 36
     spriteID: bc606a8b83a074432a25b59246e92828
@@ -115,7 +115,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 88, y: 958}
+    uvTransform: {x: 601, y: 388}
     spritePosition: {x: 1849, y: 829}
   - name: Shape 1
     originalName: 
@@ -125,8 +125,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 601
-      y: 302
+      x: 4
+      y: 958
       width: 55
       height: 63
     spriteID: eb6270f6a84db42e5a374a4aab92e315
@@ -137,8 +137,8 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 600, y: 300}
-    spritePosition: {x: 1849, y: 710}
+    uvTransform: {x: 3, y: 956}
+    spritePosition: {x: 1836, y: 708}
   - name: Triangle 1
     originalName: 
     pivot: {x: 0.5, y: 0.5}
@@ -147,7 +147,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 162
+      x: 112
       y: 958
       width: 32
       height: 37
@@ -159,8 +159,8 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 160, y: 956}
-    spritePosition: {x: 1836, y: 697}
+    uvTransform: {x: 110, y: 956}
+    spritePosition: {x: 1823, y: 696}
   - name: Rectangle 1
     originalName: 
     pivot: {x: 0.5, y: 0.5}
@@ -236,7 +236,7 @@ ScriptedImporter:
     rect:
       serializedVersion: 2
       x: 601
-      y: 373
+      y: 302
       width: 76
       height: 35
     spriteID: 4a52da8f5bab6477ebdbb35ee9b1f9cb
@@ -247,7 +247,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 601, y: 373}
+    uvTransform: {x: 601, y: 302}
     spritePosition: {x: 1400, y: 643}
   - name: Line 1
     originalName: 
@@ -257,8 +257,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 664
-      y: 302
+      x: 242
+      y: 958
       width: 11
       height: 54
     spriteID: 4cc86f5bdd2d342e4ac9295223424cd7
@@ -269,7 +269,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 662, y: 301}
+    uvTransform: {x: 240, y: 957}
     spritePosition: {x: 1561, y: 627}
   - name: Triangle 1
     originalName: 
@@ -279,7 +279,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 202
+      x: 152
       y: 958
       width: 37
       height: 32
@@ -291,7 +291,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 200, y: 956}
+    uvTransform: {x: 150, y: 956}
     spritePosition: {x: 1548, y: 671}
   - name: Rectangle 1
     originalName: 
@@ -367,8 +367,8 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 4
-      y: 958
+      x: 601
+      y: 345
       width: 76
       height: 35
     spriteID: a41a4a4fa18de4a40be99f7bf9f16d82
@@ -379,7 +379,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 4, y: 958}
+    uvTransform: {x: 601, y: 345}
     spritePosition: {x: 1396, y: 838}
   - name: Line 1
     originalName: 
@@ -389,7 +389,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 292
+      x: 261
       y: 958
       width: 11
       height: 54
@@ -401,7 +401,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 290, y: 957}
+    uvTransform: {x: 259, y: 957}
     spritePosition: {x: 1557, y: 822}
   - name: Triangle 1
     originalName: 
@@ -411,7 +411,7 @@ ScriptedImporter:
     customData: 
     rect:
       serializedVersion: 2
-      x: 247
+      x: 197
       y: 958
       width: 37
       height: 32
@@ -423,7 +423,7 @@ ScriptedImporter:
     indices: 
     edges: []
     tessellationDetail: 0
-    uvTransform: {x: 245, y: 956}
+    uvTransform: {x: 195, y: 956}
     spritePosition: {x: 1544, y: 866}
   - name: Rectangle 1
     originalName: 
@@ -544,7 +544,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: bc606a8b83a074432a25b59246e92828
     layerID: 51
-    mosaicPosition: {x: 88, y: 958}
+    mosaicPosition: {x: 601, y: 388}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -554,7 +554,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: eb6270f6a84db42e5a374a4aab92e315
     layerID: 53
-    mosaicPosition: {x: 601, y: 302}
+    mosaicPosition: {x: 4, y: 958}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -564,7 +564,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: e58153f181fb74758a4f363e833e89ad
     layerID: 52
-    mosaicPosition: {x: 162, y: 958}
+    mosaicPosition: {x: 112, y: 958}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -604,7 +604,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: 4a52da8f5bab6477ebdbb35ee9b1f9cb
     layerID: 45
-    mosaicPosition: {x: 601, y: 373}
+    mosaicPosition: {x: 601, y: 302}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -614,7 +614,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: 4cc86f5bdd2d342e4ac9295223424cd7
     layerID: 44
-    mosaicPosition: {x: 664, y: 302}
+    mosaicPosition: {x: 242, y: 958}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -624,7 +624,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: 486b0d3c90751403186f9be179457fa5
     layerID: 43
-    mosaicPosition: {x: 202, y: 958}
+    mosaicPosition: {x: 152, y: 958}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -664,7 +664,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: a41a4a4fa18de4a40be99f7bf9f16d82
     layerID: 39
-    mosaicPosition: {x: 4, y: 958}
+    mosaicPosition: {x: 601, y: 345}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -674,7 +674,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: cac48ebd0e396462aa16d163cdc2ed32
     layerID: 38
-    mosaicPosition: {x: 292, y: 958}
+    mosaicPosition: {x: 261, y: 958}
     flatten: 0
     isImported: 1
     isVisible: 1
@@ -684,7 +684,7 @@ ScriptedImporter:
     parentIndex: -1
     spriteID: 8a1377af548fc4972bda0a6df4e35bcc
     layerID: 37
-    mosaicPosition: {x: 247, y: 958}
+    mosaicPosition: {x: 197, y: 958}
     flatten: 0
     isImported: 1
     isVisible: 1
