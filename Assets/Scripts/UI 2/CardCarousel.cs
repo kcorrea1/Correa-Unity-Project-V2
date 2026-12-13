@@ -6,12 +6,15 @@ using UnityEngine.UI;
 
 public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
-    [Header("Cards")]
-    [SerializeField] private List<RectTransform> cards = new();
+    [Header("Card Prefab")]
+    [SerializeField] private RectTransform cardPrefab;
+    [SerializeField, Min(0)] private int cardCount = 5;
 
-    [Header("Layout")]
-    [SerializeField] private float spacing = 220f;
-    [SerializeField] private float sideScale = 0.85f;
+    [Header("Carousel Layout")]
+    [SerializeField] private float sideOffsetX = 150f;
+    [SerializeField] private float sideOffsetY = 0f;
+    [SerializeField, Min(0f)] private float scaleStep = 0.05f;
+    [SerializeField, Range(0.1f, 1f)] private float minimumScale = 0.75f;
     [SerializeField] private float animationSpeed = 10f;
 
     [Header("Controls")]
@@ -19,19 +22,52 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
     [SerializeField] private Button nextButton;
     [SerializeField] private float swipeThreshold = 60f;
 
+    private readonly List<RectTransform> cards = new();
+
     private int selectedIndex;
     private float pointerDownX;
     private bool pointerIsDown;
 
     private void Awake()
     {
+        CreateCards();
+
         if (previousButton != null)
             previousButton.onClick.AddListener(ShowPrevious);
 
         if (nextButton != null)
             nextButton.onClick.AddListener(ShowNext);
 
-        UpdateButtonStates();
+        ShowCard(0);
+    }
+
+    private void CreateCards()
+    {
+        cards.Clear();
+
+        if (cardPrefab == null)
+        {
+            Debug.LogWarning("CardCarousel: Assign a Card Prefab in the Inspector.", this);
+            return;
+        }
+
+        for (int i = 0; i < cardCount; i++)
+        {
+            RectTransform card = Instantiate(cardPrefab, transform, false);
+            card.name = $"{cardPrefab.name} {i + 1}";
+
+            // Reset the instance to the carousel's local UI space.
+            card.localPosition = Vector3.zero;
+            card.localRotation = Quaternion.identity;
+            card.localScale = Vector3.one;
+
+            // Center anchors and pivot for predictable positioning.
+            card.anchorMin = new Vector2(0.5f, 0.5f);
+            card.anchorMax = new Vector2(0.5f, 0.5f);
+            card.pivot = new Vector2(0.5f, 0.5f);
+
+            cards.Add(card);
+        }
     }
 
     private void Update()
@@ -47,42 +83,79 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
 
         for (int i = 0; i < cards.Count; i++)
         {
-            if (cards[i] == null)
+            RectTransform card = cards[i];
+
+            if (card == null)
                 continue;
 
-            float offset = i - selectedIndex;
-            Vector2 targetPosition = new Vector2(offset * spacing, 0f);
-            Vector3 targetScale = Vector3.one *
-                (i == selectedIndex ? 1f : sideScale);
+            // No wrapping: prior cards remain left, upcoming cards remain right.
+            int offset = i - selectedIndex;
+            int depth = Mathf.Abs(offset);
 
-            cards[i].anchoredPosition = Vector2.Lerp(
-                cards[i].anchoredPosition,
+            Vector2 targetPosition = new Vector2(
+                offset * sideOffsetX,
+                -depth * sideOffsetY
+            );
+
+            float targetScale = Mathf.Max(
+                minimumScale,
+                1f - depth * scaleStep
+            );
+
+            card.anchoredPosition = Vector2.Lerp(
+                card.anchoredPosition,
                 targetPosition,
-                Time.deltaTime * animationSpeed);
+                Time.deltaTime * animationSpeed
+            );
 
-            cards[i].localScale = Vector3.Lerp(
-                cards[i].localScale,
-                targetScale,
-                Time.deltaTime * animationSpeed);
+            card.localScale = Vector3.Lerp(
+                card.localScale,
+                Vector3.one * targetScale,
+                Time.deltaTime * animationSpeed
+            );
         }
+    }
+
+    private void ShowCard(int index)
+    {
+        if (cards.Count == 0)
+            return;
+
+        // Stop at either end instead of wrapping around.
+        selectedIndex = Mathf.Clamp(index, 0, cards.Count - 1);
+
+        // Draw cards farther from the selected card first.
+        List<RectTransform> orderedCards = new(cards);
+        orderedCards.Sort((a, b) =>
+        {
+            int aIndex = cards.IndexOf(a);
+            int bIndex = cards.IndexOf(b);
+
+            int aDistance = Mathf.Abs(aIndex - selectedIndex);
+            int bDistance = Mathf.Abs(bIndex - selectedIndex);
+
+            return bDistance.CompareTo(aDistance);
+        });
+
+        for (int i = 0; i < orderedCards.Count; i++)
+        {
+            if (orderedCards[i] != null)
+                orderedCards[i].SetSiblingIndex(i);
+        }
+
+        UpdateButtonStates();
     }
 
     public void ShowNext()
     {
-        if (selectedIndex >= cards.Count - 1)
-            return;
-
-        selectedIndex++;
-        UpdateButtonStates();
+        if (selectedIndex < cards.Count - 1)
+            ShowCard(selectedIndex + 1);
     }
 
     public void ShowPrevious()
     {
-        if (selectedIndex <= 0)
-            return;
-
-        selectedIndex--;
-        UpdateButtonStates();
+        if (selectedIndex > 0)
+            ShowCard(selectedIndex - 1);
     }
 
     public void SelectCard(int index)
@@ -90,8 +163,7 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
         if (index < 0 || index >= cards.Count)
             return;
 
-        selectedIndex = index;
-        UpdateButtonStates();
+        ShowCard(index);
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -106,7 +178,6 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
             return;
 
         pointerIsDown = false;
-
         float swipeDistance = eventData.position.x - pointerDownX;
 
         if (swipeDistance > swipeThreshold)
