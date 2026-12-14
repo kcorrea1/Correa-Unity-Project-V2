@@ -9,6 +9,7 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
     [Header("Card Prefab")]
     [SerializeField] private RectTransform cardPrefab;
     [SerializeField, Min(0)] private int cardCount = 5;
+    [SerializeField] private RectTransform cardSpawnParent;
 
     [Header("Carousel Layout")]
     [SerializeField] private float sideOffsetX = 150f;
@@ -51,12 +52,16 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
             return;
         }
 
+        // Use the assigned parent, or fall back to this object.
+        Transform parent = cardSpawnParent != null
+            ? cardSpawnParent
+            : transform;
+
         for (int i = 0; i < cardCount; i++)
         {
-            RectTransform card = Instantiate(cardPrefab, transform, false);
+            RectTransform card = Instantiate(cardPrefab, parent, false);
             card.name = $"{cardPrefab.name} {i + 1}";
 
-            // Reset the instance to the carousel's local UI space.
             card.localPosition = Vector3.zero;
             card.localRotation = Quaternion.identity;
             card.localScale = Vector3.one;

@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 
 [RequireComponent(typeof(RectTransform))]
@@ -9,11 +10,16 @@ public class CharacterPopUp : MonoBehaviour
     [SerializeField, Min(0.01f)] private float duration = 1.2f;
     [SerializeField, Range(0f, 0.5f)] private float stretch = 0.06f;
     [SerializeField, Min(0.01f)] private float settleDuration = 0.25f;
+
+    [Header("Dialogue")]
     [SerializeField] private GameObject textBox;
+    [SerializeField] private TMP_Text dialogueText;
+    [SerializeField, Min(1f)] private float charactersPerSecond = 40f;
 
     private RectTransform rect;
     private Vector2 restingPosition;
     private Vector3 restingScale;
+    private bool hasPlayed;
 
     private void Awake()
     {
@@ -24,6 +30,28 @@ public class CharacterPopUp : MonoBehaviour
 
     private void OnEnable()
     {
+        // Reset the text reveal on every visit.
+        if (dialogueText != null)
+            dialogueText.maxVisibleCharacters = 0;
+
+        if (hasPlayed)
+        {
+            // Skip the character animation, but type out the current message.
+            rect.anchoredPosition = restingPosition;
+            rect.localScale = restingScale;
+
+            if (textBox != null)
+                textBox.SetActive(true);
+
+            if (dialogueText != null)
+                StartCoroutine(TypeDialogue());
+
+            return;
+        }
+
+        // Count the first visit even if the player leaves mid-animation.
+        hasPlayed = true;
+
         if (textBox != null)
             textBox.SetActive(false);
 
@@ -55,7 +83,6 @@ public class CharacterPopUp : MonoBehaviour
 
             if (elapsed < duration)
             {
-                // Rise past the resting position while gradually stretching.
                 float t = Mathf.Clamp01(elapsed / duration);
                 float eased = 1f - Mathf.Pow(1f - t, 3f);
                 rect.anchoredPosition = Vector2.Lerp(startPosition, peakPosition, eased);
@@ -63,7 +90,6 @@ public class CharacterPopUp : MonoBehaviour
             }
             else
             {
-                // Lower back into place while returning to the original shape.
                 float t = Mathf.Clamp01((elapsed - duration) / settleDuration);
                 float eased = Mathf.SmoothStep(0f, 1f, t);
                 rect.anchoredPosition = Vector2.Lerp(peakPosition, restingPosition, eased);
@@ -83,5 +109,26 @@ public class CharacterPopUp : MonoBehaviour
 
         if (textBox != null)
             textBox.SetActive(true);
+
+        if (dialogueText != null)
+            yield return TypeDialogue();
+    }
+
+    private IEnumerator TypeDialogue()
+    {
+        dialogueText.ForceMeshUpdate();
+        int totalCharacters = dialogueText.textInfo.characterCount;
+        float elapsed = 0f;
+
+        while (dialogueText.maxVisibleCharacters < totalCharacters)
+        {
+            yield return null;
+            elapsed += Time.unscaledDeltaTime;
+
+            dialogueText.maxVisibleCharacters = Mathf.Min(
+                totalCharacters,
+                Mathf.FloorToInt(elapsed * charactersPerSecond)
+            );
+        }
     }
 }
