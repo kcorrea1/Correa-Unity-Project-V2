@@ -5,16 +5,21 @@ using UnityEngine;
 public class CharacterPopUp : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float riseDistance = 20f;
+    [SerializeField, Min(0f)] private float overshootDistance = 4f;
     [SerializeField, Min(0.01f)] private float duration = 1.2f;
+    [SerializeField, Range(0f, 0.5f)] private float stretch = 0.06f;
+    [SerializeField, Min(0.01f)] private float settleDuration = 0.25f;
     [SerializeField] private GameObject textBox;
 
     private RectTransform rect;
     private Vector2 restingPosition;
+    private Vector3 restingScale;
 
     private void Awake()
     {
         rect = GetComponent<RectTransform>();
         restingPosition = rect.anchoredPosition;
+        restingScale = rect.localScale;
     }
 
     private void OnEnable()
@@ -24,6 +29,7 @@ public class CharacterPopUp : MonoBehaviour
 
         Vector2 startPosition = restingPosition - Vector2.up * riseDistance;
         rect.anchoredPosition = startPosition;
+        rect.localScale = restingScale;
         StartCoroutine(Rise(startPosition));
     }
 
@@ -31,23 +37,49 @@ public class CharacterPopUp : MonoBehaviour
     {
         StopAllCoroutines();
         rect.anchoredPosition = restingPosition;
+        rect.localScale = restingScale;
     }
 
     private IEnumerator Rise(Vector2 startPosition)
     {
         float elapsed = 0f;
+        float totalDuration = duration + settleDuration;
+        Vector2 peakPosition = restingPosition + Vector2.up * overshootDistance;
 
-        while (elapsed < duration)
+        while (elapsed < totalDuration)
         {
             yield return null;
             elapsed += Time.unscaledDeltaTime;
 
-            float t = Mathf.Clamp01(elapsed / duration);
-            float eased = 1f - Mathf.Pow(1f - t, 3f);
-            rect.anchoredPosition = Vector2.Lerp(startPosition, restingPosition, eased);
+            float stretchAmount;
+
+            if (elapsed < duration)
+            {
+                // Rise past the resting position while gradually stretching.
+                float t = Mathf.Clamp01(elapsed / duration);
+                float eased = 1f - Mathf.Pow(1f - t, 3f);
+                rect.anchoredPosition = Vector2.Lerp(startPosition, peakPosition, eased);
+                stretchAmount = Mathf.SmoothStep(0f, 1f, t);
+            }
+            else
+            {
+                // Lower back into place while returning to the original shape.
+                float t = Mathf.Clamp01((elapsed - duration) / settleDuration);
+                float eased = Mathf.SmoothStep(0f, 1f, t);
+                rect.anchoredPosition = Vector2.Lerp(peakPosition, restingPosition, eased);
+                stretchAmount = 1f - eased;
+            }
+
+            float heightMultiplier = 1f + stretch * stretchAmount;
+            rect.localScale = new Vector3(
+                restingScale.x / heightMultiplier,
+                restingScale.y * heightMultiplier,
+                restingScale.z
+            );
         }
 
         rect.anchoredPosition = restingPosition;
+        rect.localScale = restingScale;
 
         if (textBox != null)
             textBox.SetActive(true);
