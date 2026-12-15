@@ -4905,6 +4905,17 @@ Transform:
   - {fileID: 576263531}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &865230491 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6652964049093973733, guid: ba7d0ce70d9794ddc91a060ecdf88cf9, type: 3}
+  m_PrefabInstance: {fileID: 283576170}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &870740360
 GameObject:
   m_ObjectHideFlags: 0
@@ -9021,13 +9032,24 @@ MonoBehaviour:
   cardSpawnParent: {fileID: 711026769}
   cardTitleTemplate: {fileID: 468113113}
   cardDescriptionTemplate: {fileID: 1010127045}
+  cardImageTemplate: {fileID: 865230491}
+  panelButtonTemplate: {fileID: 0}
   cardDefinitions:
   - cardTitle: Solid
     cardDescription: 'here is a description '
+    cardImage: {fileID: -5000184641624905050, guid: c2297279d840246fa927389eb555da9e, type: 3}
+    hasPanelButton: 0
+    targetPanel: {fileID: 0}
   - cardTitle: Fish-fleshy
     cardDescription: fish fleshy tumor ey
+    cardImage: {fileID: 0}
+    hasPanelButton: 1
+    targetPanel: {fileID: 0}
   - cardTitle: Soft
     cardDescription: 'Another thing here '
+    cardImage: {fileID: 0}
+    hasPanelButton: 0
+    targetPanel: {fileID: 0}
   sideOffsetX: 88.9
   sideOffsetY: -0.42
   scaleStep: 0.21
@@ -9046,8 +9068,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 1710.5548, y: 374.21344, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 7.39, y: 7.39, z: 7.39}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

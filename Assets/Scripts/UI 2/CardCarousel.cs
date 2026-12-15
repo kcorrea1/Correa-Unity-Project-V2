@@ -15,6 +15,10 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
 
         [TextArea]
         public string cardDescription;
+
+        public Sprite cardImage;
+        public bool hasButton;
+        public GameObject targetPanel;
     }
 
     [Header("Card Prefab")]
@@ -22,9 +26,13 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
     [SerializeField, Min(0)] private int cardCount = 5;
     [SerializeField] private RectTransform cardSpawnParent;
 
-    [Header("Card Text — one entry per card")]
+    [Header("Card Content — one entry per card")]
     [SerializeField] private TMP_Text cardTitleTemplate;
     [SerializeField] private TMP_Text cardDescriptionTemplate;
+    [SerializeField] private Image cardImageTemplate;
+
+    [Header("Optional Card Button")]
+    [SerializeField] private Button cardButtonTemplate;
     [SerializeField] private List<CardDefinition> cardDefinitions = new();
 
     [Header("Carousel Layout")]
@@ -85,21 +93,16 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
             card.anchorMax = new Vector2(0.5f, 0.5f);
             card.pivot = new Vector2(0.5f, 0.5f);
 
-            SetCardText(card, i);
+            SetCardContent(card, i);
+            ConfigureCardButton(card, i);
             cards.Add(card);
         }
     }
 
-    private void SetCardText(RectTransform card, int index)
+    private void SetCardContent(RectTransform card, int index)
     {
-        if (cardDefinitions == null ||
-            index >= cardDefinitions.Count ||
-            cardDefinitions[index] == null)
-        {
+        if (!TryGetDefinition(index, out CardDefinition definition))
             return;
-        }
-
-        CardDefinition definition = cardDefinitions[index];
 
         TMP_Text titleText = FindTextInCard(card, cardTitleTemplate);
         if (titleText != null)
@@ -108,6 +111,90 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
         TMP_Text descriptionText = FindTextInCard(card, cardDescriptionTemplate);
         if (descriptionText != null)
             descriptionText.text = definition.cardDescription;
+
+        Image cardImage = FindImageInCard(card, cardImageTemplate);
+        if (cardImage != null)
+        {
+            cardImage.sprite = definition.cardImage;
+            cardImage.enabled = definition.cardImage != null;
+        }
+    }
+
+    private void ConfigureCardButton(RectTransform card, int index)
+    {
+        Button cardButton = FindCardButton(card);
+
+        if (cardButton == null)
+            return;
+
+        // Start hidden; visibility is updated when the selected card changes.
+        cardButton.gameObject.SetActive(false);
+        cardButton.onClick.RemoveAllListeners();
+
+        if (!TryGetDefinition(index, out CardDefinition definition) ||
+            !definition.hasButton)
+            return;
+
+        if (definition.targetPanel != null)
+        {
+            GameObject targetPanel = definition.targetPanel;
+            cardButton.onClick.AddListener(() => targetPanel.SetActive(true));
+        }
+    }
+
+    private bool TryGetDefinition(int index, out CardDefinition definition)
+    {
+        definition = null;
+
+        if (cardDefinitions == null ||
+            index < 0 ||
+            index >= cardDefinitions.Count ||
+            cardDefinitions[index] == null)
+        {
+            return false;
+        }
+
+        definition = cardDefinitions[index];
+        return true;
+    }
+
+    private void UpdateCardButtonVisibility()
+    {
+        for (int i = 0; i < cards.Count; i++)
+        {
+            if (cards[i] == null)
+                continue;
+
+            bool shouldShow =
+                i == selectedIndex &&
+                TryGetDefinition(i, out CardDefinition definition) &&
+                definition.hasButton;
+
+            Button cardButton = FindCardButton(cards[i]);
+
+            if (cardButton != null)
+                cardButton.gameObject.SetActive(shouldShow);
+        }
+    }
+
+    private Button FindCardButton(RectTransform card)
+    {
+        if (cardButtonTemplate == null)
+            return null;
+
+        Button[] buttons = card.GetComponentsInChildren<Button>(true);
+
+        foreach (Button button in buttons)
+        {
+            if (button.name == cardButtonTemplate.name)
+                return button;
+        }
+
+        Debug.LogWarning(
+            $"CardCarousel: Could not find a Button named '{cardButtonTemplate.name}' on '{card.name}'.",
+            card);
+
+        return null;
     }
 
     private TMP_Text FindTextInCard(RectTransform card, TMP_Text template)
@@ -124,7 +211,27 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
         }
 
         Debug.LogWarning(
-            $"CardCarousel: Could not find a TMP text object named '{template.name}' on card '{card.name}'.",
+            $"CardCarousel: Could not find TMP text named '{template.name}' on card '{card.name}'.",
+            card);
+
+        return null;
+    }
+
+    private Image FindImageInCard(RectTransform card, Image template)
+    {
+        if (template == null)
+            return null;
+
+        Image[] imageComponents = card.GetComponentsInChildren<Image>(true);
+
+        foreach (Image image in imageComponents)
+        {
+            if (image.name == template.name)
+                return image;
+        }
+
+        Debug.LogWarning(
+            $"CardCarousel: Could not find an Image named '{template.name}' on card '{card.name}'.",
             card);
 
         return null;
@@ -197,6 +304,7 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
         }
 
         UpdateButtonStates();
+        UpdateCardButtonVisibility();
     }
 
     public void ShowNext()
