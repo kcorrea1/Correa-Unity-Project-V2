@@ -69,6 +69,7 @@ public class GridRecapGame : MonoBehaviour
 
     [Header("Completion")]
     public PresentationController presentationController;
+    public UIConfetti confetti;
 
     [Header("Button colors")]
     public Color normalColor = Color.white;
@@ -228,7 +229,21 @@ public class GridRecapGame : MonoBehaviour
         }
 
         if (selected[index] && cell.isCorrect)
+        {
             HideWrongAnswerPanel();
+
+            if (confetti != null)
+            {
+                RectTransform emitter = cell.artworkImage != null
+                    ? cell.artworkImage.rectTransform
+                    : (cell.button != null
+                        ? cell.button.GetComponent<RectTransform>()
+                        : null);
+
+                if (emitter != null)
+                    confetti.PlayAt(emitter);
+            }
+        }
 
         if (feedbackText != null)
             feedbackText.text = "";
@@ -277,7 +292,6 @@ public class GridRecapGame : MonoBehaviour
         Vector2 startPosition =
             panelShownPosition + Vector2.down * panelSlideOffset;
 
-        // Put the panel below its resting position before waiting.
         wrongAnswerPanelRect.anchoredPosition = startPosition;
 
         if (panelSlideDelay > 0f)
@@ -290,8 +304,6 @@ public class GridRecapGame : MonoBehaviour
         {
             elapsed += Time.unscaledDeltaTime;
             float progress = Mathf.Clamp01(elapsed / duration);
-
-            // Ease out so the panel slows as it reaches its resting position.
             float easedProgress = 1f - Mathf.Pow(1f - progress, 3f);
 
             wrongAnswerPanelRect.anchoredPosition = Vector2.Lerp(
