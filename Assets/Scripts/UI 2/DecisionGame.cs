@@ -39,6 +39,7 @@ public class DecisionGame : MonoBehaviour
     [Min(0f)] public float popDuration = 0.25f;
     [Min(1f)] public float popStartScale = 1.08f;
     [Range(0.9f, 1f)] public float popDipScale = 0.98f;
+    [Min(0f)] public float firstCardPopDelay = 0.5f;
 
     [Header("Timing")]
     [Min(0f)] public float feedbackDelay = 1.5f;
@@ -67,13 +68,12 @@ public class DecisionGame : MonoBehaviour
         cards != null &&
         currentCardIndex < cards.Length;
 
-    private void Start()
+    private void OnEnable()
     {
-        if (finishButton != null)
-            finishButton.gameObject.SetActive(false);
-
-        SetFeedback("");
-        SetWaitingForContinue(false);
+        currentCardIndex = 0;
+        choiceMade = false;
+        isPopping = false;
+        isShaking = false;
 
         if (cards == null || cards.Length == 0)
         {
@@ -87,9 +87,17 @@ public class DecisionGame : MonoBehaviour
             return;
         }
 
+        // Read these values before ShowCard hides the card.
         cardStartPosition = cardToMove.anchoredPosition;
         cardStartScale = cardToMove.localScale;
-        ShowCard();
+
+        if (finishButton != null)
+            finishButton.gameObject.SetActive(false);
+
+        SetFeedback("");
+        SetWaitingForContinue(false);
+
+        ShowCard(delayPop: true);
     }
 
     private void Update()
@@ -319,20 +327,56 @@ public class DecisionGame : MonoBehaviour
         ShowCard();
     }
 
-    private void ShowCard()
+    private void ShowCard(bool delayPop = false)
     {
+        if (cardToMove == null || cards == null || currentCardIndex >= cards.Length)
+            return;
+
         cardToMove.anchoredPosition = cardStartPosition;
 
         if (cardBorder != null)
+        {
+            cardBorder.gameObject.SetActive(true);
             cardBorder.color = neutralBorderColor;
+        }
 
         if (questionText != null)
             questionText.text = sharedQuestion;
 
         if (cardImage != null)
+        {
+            cardImage.gameObject.SetActive(true);
             cardImage.sprite = cards[currentCardIndex].image;
+        }
 
-        StartCoroutine(PlayCardPop());
+        if (delayPop && firstCardPopDelay > 0f)
+        {
+            // Keep the whole card hidden until its delay has elapsed.
+            isPopping = true;
+            cardToMove.gameObject.SetActive(false);
+            StartCoroutine(ShowCardAfterDelay());
+        }
+        else
+        {
+            cardToMove.gameObject.SetActive(true);
+            StartCoroutine(PlayCardPop());
+        }
+    }
+
+    private IEnumerator ShowCardAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(firstCardPopDelay);
+
+        if (cardToMove == null)
+        {
+            isPopping = false;
+            yield break;
+        }
+
+        cardToMove.anchoredPosition = cardStartPosition;
+        cardToMove.gameObject.SetActive(true);
+
+        yield return PlayCardPop();
     }
 
     private IEnumerator PlayCardPop()
@@ -342,6 +386,7 @@ public class DecisionGame : MonoBehaviour
         if (duration <= 0f)
         {
             cardToMove.localScale = cardStartScale;
+            isPopping = false;
             yield break;
         }
 
