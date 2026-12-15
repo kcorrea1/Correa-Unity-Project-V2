@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,6 +12,11 @@ public class DelayedTumorViewer : MonoBehaviour
     [Header("Card Image")]
     [SerializeField] private Image imageSlot;
     [SerializeField] private Sprite tumorImage;
+
+    [Header("Interactive Text")]
+    [SerializeField] private TMP_Text interactiveText;
+    [TextArea]
+    [SerializeField] private string textToDisplay;
 
     [Header("Animation")]
     [SerializeField] private float delaySeconds = 1f;
@@ -53,6 +59,9 @@ public class DelayedTumorViewer : MonoBehaviour
             imageSlot.sprite = tumorImage;
             imageSlot.enabled = true;
         }
+
+        if (interactiveText != null)
+            interactiveText.text = textToDisplay;
 
         if (animationCoroutine != null)
             StopCoroutine(animationCoroutine);
@@ -106,7 +115,7 @@ public class DelayedTumorViewer : MonoBehaviour
         cardBorder.anchoredPosition = cardBorderOriginalPosition;
         cardBackground.anchoredPosition = cardBackgroundOriginalPosition;
 
-        // Expand once the card reaches its final position.
+        // Expand after reaching the final position.
         elapsed = 0f;
 
         while (elapsed < expandDuration)

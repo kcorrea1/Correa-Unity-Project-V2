@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -6,10 +7,25 @@ using UnityEngine.UI;
 
 public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
+    [System.Serializable]
+    public class CardDefinition
+    {
+        [TextArea]
+        public string cardTitle;
+
+        [TextArea]
+        public string cardDescription;
+    }
+
     [Header("Card Prefab")]
     [SerializeField] private RectTransform cardPrefab;
     [SerializeField, Min(0)] private int cardCount = 5;
     [SerializeField] private RectTransform cardSpawnParent;
+
+    [Header("Card Text — one entry per card")]
+    [SerializeField] private TMP_Text cardTitleTemplate;
+    [SerializeField] private TMP_Text cardDescriptionTemplate;
+    [SerializeField] private List<CardDefinition> cardDefinitions = new();
 
     [Header("Carousel Layout")]
     [SerializeField] private float sideOffsetX = 150f;
@@ -52,7 +68,6 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
             return;
         }
 
-        // Use the assigned parent, or fall back to this object.
         Transform parent = cardSpawnParent != null
             ? cardSpawnParent
             : transform;
@@ -66,13 +81,53 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
             card.localRotation = Quaternion.identity;
             card.localScale = Vector3.one;
 
-            // Center anchors and pivot for predictable positioning.
             card.anchorMin = new Vector2(0.5f, 0.5f);
             card.anchorMax = new Vector2(0.5f, 0.5f);
             card.pivot = new Vector2(0.5f, 0.5f);
 
+            SetCardText(card, i);
             cards.Add(card);
         }
+    }
+
+    private void SetCardText(RectTransform card, int index)
+    {
+        if (cardDefinitions == null ||
+            index >= cardDefinitions.Count ||
+            cardDefinitions[index] == null)
+        {
+            return;
+        }
+
+        CardDefinition definition = cardDefinitions[index];
+
+        TMP_Text titleText = FindTextInCard(card, cardTitleTemplate);
+        if (titleText != null)
+            titleText.text = definition.cardTitle;
+
+        TMP_Text descriptionText = FindTextInCard(card, cardDescriptionTemplate);
+        if (descriptionText != null)
+            descriptionText.text = definition.cardDescription;
+    }
+
+    private TMP_Text FindTextInCard(RectTransform card, TMP_Text template)
+    {
+        if (template == null)
+            return null;
+
+        TMP_Text[] textComponents = card.GetComponentsInChildren<TMP_Text>(true);
+
+        foreach (TMP_Text textComponent in textComponents)
+        {
+            if (textComponent.name == template.name)
+                return textComponent;
+        }
+
+        Debug.LogWarning(
+            $"CardCarousel: Could not find a TMP text object named '{template.name}' on card '{card.name}'.",
+            card);
+
+        return null;
     }
 
     private void Update()
@@ -93,7 +148,6 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
             if (card == null)
                 continue;
 
-            // No wrapping: prior cards remain left, upcoming cards remain right.
             int offset = i - selectedIndex;
             int depth = Mathf.Abs(offset);
 
@@ -126,19 +180,13 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
         if (cards.Count == 0)
             return;
 
-        // Stop at either end instead of wrapping around.
         selectedIndex = Mathf.Clamp(index, 0, cards.Count - 1);
 
-        // Draw cards farther from the selected card first.
         List<RectTransform> orderedCards = new(cards);
         orderedCards.Sort((a, b) =>
         {
-            int aIndex = cards.IndexOf(a);
-            int bIndex = cards.IndexOf(b);
-
-            int aDistance = Mathf.Abs(aIndex - selectedIndex);
-            int bDistance = Mathf.Abs(bIndex - selectedIndex);
-
+            int aDistance = Mathf.Abs(cards.IndexOf(a) - selectedIndex);
+            int bDistance = Mathf.Abs(cards.IndexOf(b) - selectedIndex);
             return bDistance.CompareTo(aDistance);
         });
 
@@ -165,10 +213,8 @@ public class CardCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
 
     public void SelectCard(int index)
     {
-        if (index < 0 || index >= cards.Count)
-            return;
-
-        ShowCard(index);
+        if (index >= 0 && index < cards.Count)
+            ShowCard(index);
     }
 
     public void OnPointerDown(PointerEventData eventData)
