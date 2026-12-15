@@ -18,31 +18,21 @@ public class DelayedTumorViewer : MonoBehaviour
     [TextArea]
     [SerializeField] private string textToDisplay;
 
-    [Header("Animation")]
+    [Header("Fade Settings")]
     [SerializeField] private float delaySeconds = 1f;
-    [SerializeField] private float slideDuration = 0.5f;
-    [SerializeField] private float expandDuration = 0.5f;
-    [SerializeField] private float startingWidth = 2f;
-    [SerializeField] private float slideDownDistance = 200f;
+    [SerializeField] private float fadeDuration = 0.5f;
 
-    private float cardBorderOriginalWidth;
-    private float cardBackgroundOriginalWidth;
-    private Vector2 cardBorderOriginalPosition;
-    private Vector2 cardBackgroundOriginalPosition;
-    private Coroutine animationCoroutine;
+    private CanvasGroup backgroundCanvasGroup;
+    private Coroutine fadeCoroutine;
 
     private void Awake()
     {
-        if (cardBorder != null)
-        {
-            cardBorderOriginalWidth = cardBorder.rect.width;
-            cardBorderOriginalPosition = cardBorder.anchoredPosition;
-        }
-
         if (cardBackground != null)
         {
-            cardBackgroundOriginalWidth = cardBackground.rect.width;
-            cardBackgroundOriginalPosition = cardBackground.anchoredPosition;
+            backgroundCanvasGroup = cardBackground.GetComponent<CanvasGroup>();
+
+            if (backgroundCanvasGroup == null)
+                backgroundCanvasGroup = cardBackground.gameObject.AddComponent<CanvasGroup>();
         }
     }
 
@@ -63,84 +53,46 @@ public class DelayedTumorViewer : MonoBehaviour
         if (interactiveText != null)
             interactiveText.text = textToDisplay;
 
-        if (animationCoroutine != null)
-            StopCoroutine(animationCoroutine);
+        if (fadeCoroutine != null)
+            StopCoroutine(fadeCoroutine);
 
-        SetWidth(cardBorder, startingWidth);
-        SetWidth(cardBackground, startingWidth);
+        // Keep the border visible; start only the background transparent.
+        if (backgroundCanvasGroup != null)
+            backgroundCanvasGroup.alpha = 0f;
 
-        cardBorder.anchoredPosition =
-            cardBorderOriginalPosition + Vector2.up * slideDownDistance;
-        cardBackground.anchoredPosition =
-            cardBackgroundOriginalPosition + Vector2.up * slideDownDistance;
-
-        animationCoroutine = StartCoroutine(AnimateCard());
+        fadeCoroutine = StartCoroutine(FadeInBackground());
     }
 
     private void OnDisable()
     {
-        if (animationCoroutine != null)
+        if (fadeCoroutine != null)
         {
-            StopCoroutine(animationCoroutine);
-            animationCoroutine = null;
+            StopCoroutine(fadeCoroutine);
+            fadeCoroutine = null;
         }
     }
 
-    private IEnumerator AnimateCard()
+    private IEnumerator FadeInBackground()
     {
         yield return new WaitForSeconds(delaySeconds);
 
-        // Slide down while the card remains narrow.
+        if (backgroundCanvasGroup == null)
+            yield break;
+
         float elapsed = 0f;
 
-        while (elapsed < slideDuration)
+        while (elapsed < fadeDuration)
         {
             elapsed += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsed / slideDuration);
-            float easedProgress = Mathf.SmoothStep(0f, 1f, progress);
+            float progress = fadeDuration > 0f
+                ? Mathf.Clamp01(elapsed / fadeDuration)
+                : 1f;
 
-            cardBorder.anchoredPosition = Vector2.Lerp(
-                cardBorderOriginalPosition + Vector2.up * slideDownDistance,
-                cardBorderOriginalPosition,
-                easedProgress);
-
-            cardBackground.anchoredPosition = Vector2.Lerp(
-                cardBackgroundOriginalPosition + Vector2.up * slideDownDistance,
-                cardBackgroundOriginalPosition,
-                easedProgress);
-
+            backgroundCanvasGroup.alpha = Mathf.SmoothStep(0f, 1f, progress);
             yield return null;
         }
 
-        cardBorder.anchoredPosition = cardBorderOriginalPosition;
-        cardBackground.anchoredPosition = cardBackgroundOriginalPosition;
-
-        // Expand after reaching the final position.
-        elapsed = 0f;
-
-        while (elapsed < expandDuration)
-        {
-            elapsed += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsed / expandDuration);
-            float easedProgress = Mathf.SmoothStep(0f, 1f, progress);
-
-            SetWidth(cardBorder,
-                Mathf.Lerp(startingWidth, cardBorderOriginalWidth, easedProgress));
-            SetWidth(cardBackground,
-                Mathf.Lerp(startingWidth, cardBackgroundOriginalWidth, easedProgress));
-
-            yield return null;
-        }
-
-        SetWidth(cardBorder, cardBorderOriginalWidth);
-        SetWidth(cardBackground, cardBackgroundOriginalWidth);
-        animationCoroutine = null;
-    }
-
-    private static void SetWidth(RectTransform target, float width)
-    {
-        Vector2 size = target.sizeDelta;
-        size.x = width;
-        target.sizeDelta = size;
+        backgroundCanvasGroup.alpha = 1f;
+        fadeCoroutine = null;
     }
 }

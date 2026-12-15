@@ -46,6 +46,14 @@ public class GridRecapGame : MonoBehaviour
     [Tooltip("Text component inside the wrong-answer panel.")]
     public TMP_Text wrongAnswerPanelText;
 
+    [Header("Completion feedback panel")]
+    [Tooltip("Panel to show after all correct cells are selected.")]
+    public GameObject completionFeedbackPanel;
+
+    [Min(0f)]
+    [Tooltip("Delay in seconds before the completion feedback panel appears.")]
+    public float completionPanelDelay = 0f;
+
     [Header("Wrong-answer comparison images")]
     [Tooltip("First panel image. Assign this image in the Inspector.")]
     public Image comparisonImage;
@@ -58,7 +66,7 @@ public class GridRecapGame : MonoBehaviour
 
     [Header("Feedback panel slide animation")]
     [Min(0f)]
-    [Tooltip("Time to wait before the panel starts sliding in, in seconds.")]
+    [Tooltip("Time to wait before the wrong-answer panel starts sliding in, in seconds.")]
     public float panelSlideDelay = 0f;
 
     [Min(0.01f)]
@@ -89,6 +97,7 @@ public class GridRecapGame : MonoBehaviour
     private bool completed;
 
     private Coroutine panelSlideCoroutine;
+    private Coroutine completionPanelCoroutine;
     private RectTransform wrongAnswerPanelRect;
     private Vector2 panelShownPosition;
     private bool panelPositionCached;
@@ -101,6 +110,9 @@ public class GridRecapGame : MonoBehaviour
         selected = new bool[cells.Length];
 
         CachePanelPosition();
+
+        if (completionFeedbackPanel != null)
+            completionFeedbackPanel.SetActive(false);
 
         for (int i = 0; i < cells.Length; i++)
         {
@@ -320,7 +332,7 @@ public class GridRecapGame : MonoBehaviour
     }
 
     /// <summary>
-    /// Connect this method to the feedback panel's Close button OnClick event.
+    /// Connect this method to the wrong-answer panel's Close button OnClick event.
     /// </summary>
     public void HideWrongAnswerPanel()
     {
@@ -430,16 +442,39 @@ public class GridRecapGame : MonoBehaviour
             presentationController.MiniGameFinished();
         else
             Debug.LogWarning("Assign the PresentationController.", this);
+
+        if (completionFeedbackPanel != null)
+            completionPanelCoroutine = StartCoroutine(ShowCompletionPanelAfterDelay());
+    }
+
+    private IEnumerator ShowCompletionPanelAfterDelay()
+    {
+        if (completionPanelDelay > 0f)
+            yield return new WaitForSecondsRealtime(completionPanelDelay);
+
+        if (completionFeedbackPanel != null)
+            completionFeedbackPanel.SetActive(true);
+
+        completionPanelCoroutine = null;
     }
 
     private void ResetGame()
     {
         completed = false;
 
+        if (completionPanelCoroutine != null)
+        {
+            StopCoroutine(completionPanelCoroutine);
+            completionPanelCoroutine = null;
+        }
+
         if (selected == null || selected.Length != cells.Length)
             selected = new bool[cells.Length];
 
         HideWrongAnswerPanel();
+
+        if (completionFeedbackPanel != null)
+            completionFeedbackPanel.SetActive(false);
 
         for (int i = 0; i < cells.Length; i++)
         {
